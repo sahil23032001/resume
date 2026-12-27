@@ -83,14 +83,14 @@ function applyTheme(theme) {
   }
 }
 
-const savedTheme = localStorage.getItem('sj-theme-v3') || 'light';
+const savedTheme = localStorage.getItem('sj-theme-v4') || 'dark';
 applyTheme(savedTheme);
 
 if (themeToggle) {
   themeToggle.addEventListener('click', () => {
     const next = rootEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     applyTheme(next);
-    localStorage.setItem('sj-theme-v3', next);
+    localStorage.setItem('sj-theme-v4', next);
   });
 }
 
