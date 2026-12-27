@@ -1,312 +1,682 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sahil Jain | Product Manager & Fintech Builder</title>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-primary: #0a0b0d;
-            --bg-secondary: #12141a;
-            --bg-tertiary: #1a1d27;
-            --accent-primary: #00ff88;
-            --accent-secondary: #00d4ff;
-            --text-primary: #ffffff;
-            --text-secondary: #b4bcd0;
-            --text-tertiary: #6b7280;
-            --border-color: rgba(255, 255, 255, 0.08);
-            --gradient-1: linear-gradient(135deg, #00ff88 0%, #00d4ff 100%);
-            --gradient-2: linear-gradient(135deg, rgba(0, 255, 136, 0.1) 0%, rgba(0, 212, 255, 0.1) 100%);
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-primary); color: var(--text-primary); line-height: 1.6; overflow-x: hidden; }
-        body::before { content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle at 20% 50%, rgba(0, 255, 136, 0.03) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(0, 212, 255, 0.03) 0%, transparent 50%); animation: gradientShift 20s ease infinite; pointer-events: none; z-index: 0; }
-        @keyframes gradientShift { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 33% { transform: translate(5%, 5%) rotate(120deg); } 66% { transform: translate(-5%, 5%) rotate(240deg); } }
-        .grid-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-image: linear-gradient(rgba(255, 255, 255, 0.01) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.01) 1px, transparent 1px); background-size: 50px 50px; pointer-events: none; z-index: 1; }
-        .container { max-width: 1400px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 2; }
-        nav { padding: 2rem 0; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); backdrop-filter: blur(20px); position: sticky; top: 0; z-index: 100; background: rgba(10, 11, 13, 0.9); animation: slideDown 0.6s ease; }
-        @keyframes slideDown { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-        .logo { font-size: 1.5rem; font-weight: 800; background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: -0.02em; }
-        .nav-links { display: flex; gap: 3rem; list-style: none; }
-        .nav-links a { color: var(--text-secondary); text-decoration: none; font-weight: 500; font-size: 0.95rem; transition: color 0.3s ease; position: relative; }
-        .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background: var(--gradient-1); transition: width 0.3s ease; }
-        .nav-links a:hover { color: var(--text-primary); }
-        .nav-links a:hover::after { width: 100%; }
-        .mobile-menu-btn { display: none; background: none; border: none; color: var(--text-primary); font-size: 1.5rem; cursor: pointer; }
-        @media (max-width: 768px) {
-            .mobile-menu-btn { display: block; }
-            .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; background: var(--bg-secondary); flex-direction: column; padding: 2rem; gap: 1.5rem; border-bottom: 1px solid var(--border-color); }
-            .nav-links.active { display: flex; }
-        }
-        .hero { padding: 8rem 0 6rem; animation: fadeInUp 0.8s ease 0.2s backwards; }
-        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
-        .hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1.2rem; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 50px; font-size: 0.85rem; color: var(--accent-primary); margin-bottom: 2rem; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
-        .hero-badge::before { content: ''; width: 8px; height: 8px; background: var(--accent-primary); border-radius: 50%; animation: pulse 2s ease infinite; }
-        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.2); } }
-        .hero h1 { font-size: clamp(2.5rem, 8vw, 5.5rem); font-weight: 800; line-height: 1.1; margin-bottom: 1.5rem; letter-spacing: -0.03em; }
-        .gradient-text { background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-        .hero p { font-size: 1.2rem; color: var(--text-secondary); max-width: 700px; margin-bottom: 3rem; line-height: 1.8; }
-        .hero-buttons { display: flex; gap: 1rem; flex-wrap: wrap; }
-        .btn { padding: 1rem 2.5rem; border-radius: 12px; font-size: 1rem; font-weight: 600; text-decoration: none; transition: all 0.3s ease; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; }
-        .btn-primary { background: var(--gradient-1); color: var(--bg-primary); box-shadow: 0 10px 40px rgba(0, 255, 136, 0.2); }
-        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 15px 50px rgba(0, 255, 136, 0.3); }
-        .btn-secondary { background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); }
-        .btn-secondary:hover { background: var(--bg-tertiary); border-color: var(--accent-primary); }
-        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; padding: 4rem 0; animation: fadeInUp 0.8s ease 0.4s backwards; }
-        .stat-card { background: var(--bg-secondary); padding: 2rem; border-radius: 16px; border: 1px solid var(--border-color); text-align: center; transition: all 0.3s ease; }
-        .stat-card:hover { transform: translateY(-5px); border-color: var(--accent-primary); background: var(--bg-tertiary); }
-        .stat-number { font-size: 2.5rem; font-weight: 800; background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 0.5rem; }
-        .stat-label { color: var(--text-secondary); font-size: 0.95rem; }
-        .section { padding: 6rem 0; animation: fadeInUp 0.8s ease backwards; }
-        .section-header { margin-bottom: 4rem; }
-        .section-title { font-size: clamp(2.5rem, 5vw, 3.5rem); font-weight: 800; margin-bottom: 1rem; letter-spacing: -0.02em; }
-        .section-subtitle { font-size: 1.2rem; color: var(--text-secondary); max-width: 700px; }
-        .timeline { position: relative; padding-left: 3rem; }
-        .timeline::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, var(--accent-primary), transparent); }
-        .timeline-item { position: relative; margin-bottom: 3rem; padding-bottom: 3rem; border-bottom: 1px solid var(--border-color); }
-        .timeline-item:last-child { border-bottom: none; }
-        .timeline-item::before { content: ''; position: absolute; left: -3.5rem; top: 0.5rem; width: 12px; height: 12px; background: var(--accent-primary); border-radius: 50%; box-shadow: 0 0 0 4px var(--bg-primary), 0 0 0 6px var(--accent-primary); }
-        .timeline-header { margin-bottom: 1rem; }
-        .timeline-title { font-size: 1.5rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem; }
-        .timeline-meta { display: flex; gap: 1.5rem; flex-wrap: wrap; color: var(--text-secondary); font-size: 0.95rem; }
-        .timeline-meta span { display: flex; align-items: center; gap: 0.5rem; }
-        .timeline-content ul { list-style: none; margin-top: 1rem; }
-        .timeline-content li { color: var(--text-secondary); padding-left: 1.5rem; position: relative; margin-bottom: 0.8rem; line-height: 1.7; }
-        .timeline-content li::before { content: '→'; position: absolute; left: 0; color: var(--accent-primary); font-weight: 600; }
-        .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem; }
-        .project-card { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 20px; padding: 2.5rem; transition: all 0.4s ease; position: relative; overflow: hidden; }
-        .project-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--gradient-1); transform: scaleX(0); transition: transform 0.4s ease; }
-        .project-card:hover { transform: translateY(-8px); border-color: var(--accent-primary); box-shadow: 0 20px 60px rgba(0, 255, 136, 0.1); }
-        .project-card:hover::before { transform: scaleX(1); }
-        .project-icon { width: 60px; height: 60px; background: var(--gradient-2); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; font-size: 1.8rem; }
-        .project-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-primary); }
-        .project-description { color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.7; }
-        .project-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
-        .tag { padding: 0.4rem 0.9rem; background: rgba(0, 255, 136, 0.1); border: 1px solid rgba(0, 255, 136, 0.2); border-radius: 6px; font-size: 0.8rem; color: var(--accent-primary); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
-        .project-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--accent-primary); text-decoration: none; font-weight: 600; font-size: 0.95rem; transition: gap 0.3s ease; }
-        .project-link:hover { gap: 0.8rem; }
-        .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
-        .skill-category { background: var(--bg-secondary); padding: 2rem; border-radius: 16px; border: 1px solid var(--border-color); transition: all 0.3s ease; }
-        .skill-category:hover { border-color: var(--accent-primary); transform: translateY(-4px); }
-        .skill-category h3 { font-size: 1.2rem; margin-bottom: 1.5rem; color: var(--accent-primary); display: flex; align-items: center; gap: 0.5rem; }
-        .skill-list { display: flex; flex-wrap: wrap; gap: 0.7rem; }
-        .skill-item { padding: 0.6rem 1rem; background: var(--bg-tertiary); border-radius: 8px; font-size: 0.9rem; color: var(--text-secondary); border: 1px solid transparent; transition: all 0.3s ease; }
-        .skill-item:hover { border-color: var(--accent-primary); color: var(--accent-primary); transform: translateY(-2px); }
-        .contact { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 24px; padding: 4rem; text-align: center; margin: 4rem 0; position: relative; overflow: hidden; }
-        .contact::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(0, 255, 136, 0.05) 0%, transparent 70%); animation: rotate 20s linear infinite; }
-        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        .contact-content { position: relative; z-index: 1; }
-        .contact h2 { font-size: 2.5rem; margin-bottom: 1rem; }
-        .contact p { font-size: 1.2rem; color: var(--text-secondary); margin-bottom: 2rem; }
-        .contact-links { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
-        .social-link { display: inline-flex; align-items: center; gap: 0.5rem; padding: 1rem 2rem; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 12px; color: var(--text-primary); text-decoration: none; font-weight: 600; transition: all 0.3s ease; }
-        .social-link:hover { border-color: var(--accent-primary); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0, 255, 136, 0.2); }
-        footer { padding: 3rem 0; border-top: 1px solid var(--border-color); text-align: center; color: var(--text-tertiary); }
-        footer p { margin-bottom: 1rem; }
-        .footer-links { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; }
-        .footer-links a { color: var(--text-secondary); text-decoration: none; transition: color 0.3s ease; }
-        .footer-links a:hover { color: var(--accent-primary); }
-        @media (prefers-reduced-motion: no-preference) {
-            .scroll-reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
-            .scroll-reveal.revealed { opacity: 1; transform: translateY(0); }
-        }
-        @media (max-width: 768px) {
-            .container { padding: 0 1.5rem; }
-            .hero { padding: 5rem 0 4rem; }
-            .section { padding: 4rem 0; }
-            .projects-grid { grid-template-columns: 1fr; }
-            .timeline { padding-left: 2rem; }
-            .timeline-item::before { left: -2.5rem; }
-            .contact { padding: 3rem 2rem; }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sahil Jain — Product Manager</title>
+  <meta
+    name="description"
+    content="Sahil Jain — Product Manager specializing in capital-markets fintech and deterministic-first AI workflows."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
-    <div class="grid-overlay"></div>
+  <!-- Minimal Editorial Header -->
+  <header class="site-header">
+    <nav class="nav container" aria-label="Primary">
+      <a href="#top" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Sahil Jain</span>
+      </a>
 
-    <div class="container">
-        <nav>
-            <div class="logo">SJ</div>
-            <button class="mobile-menu-btn" onclick="document.querySelector('.nav-links').classList.toggle('active')">☰</button>
-            <ul class="nav-links">
-                <li><a href="#about">About</a></li>
-                <li><a href="#experience">Experience</a></li>
-                <li><a href="#projects">Projects</a></li>
-                <li><a href="#skills">Skills</a></li>
-                <li><a href="#contact">Contact</a></li>
+      <ul id="nav-menu" class="nav-links">
+        <li><a href="#work">Selected Work</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#craft">Craft</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button
+          class="cmd-trigger"
+          id="cmd-trigger"
+          type="button"
+          aria-label="Open quick command menu"
+          title="Quick jump & actions (Cmd+K)"
+        >
+          <span>Quick Jump</span>
+          <kbd>⌘K</kbd>
+        </button>
+        <button
+          class="theme-toggle"
+          id="theme-toggle"
+          type="button"
+          aria-label="Switch color theme"
+        >
+          <span class="theme-icon" aria-hidden="true">☾</span>
+          <span class="theme-label">Dark</span>
+        </button>
+        <button
+          class="nav-toggle"
+          type="button"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="nav-menu"
+        >
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Asymmetric Editorial Hero -->
+    <section class="hero container">
+      <div class="hero-grid">
+        <div class="hero-main">
+          <p class="mono-eyebrow">PRODUCT MANAGER · CAPITAL MARKETS &amp; APPLIED AI</p>
+          <h1 class="hero-title">
+            I design <em>clarity</em> into complex financial &amp; conversational products.
+          </h1>
+          <p class="hero-lead">
+            Product Manager with 2+ years shipping enterprise capital-markets platforms and
+            0-to-1 AI workflows. I focus on collapsing user friction, pairing deterministic rules
+            with LLMs, and turning operational bottlenecks into measurable velocity.
+          </p>
+          <div class="hero-cta-row">
+            <a href="#work" class="btn btn-primary">View Case Studies ↓</a>
+            <a
+              href="https://notion.so/sahiljain23/Product-Manager-2f92523f58b2803db867d30b392f179a"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary"
+            >
+              Notion Portfolio ↗
+            </a>
+            <a
+              href="https://www.linkedin.com/in/sahil-jain-7a374b199/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-text"
+            >
+              LinkedIn ↗
+            </a>
+            <a
+              href="https://github.com/sahil23032001"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-text"
+            >
+              GitHub ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Designer "Now / Spec" Ledger Card -->
+        <aside class="hero-ledger" aria-label="Candidate Overview">
+          <div class="ledger-header">
+            <span class="mono-label">SPEC // AT A GLANCE</span>
+            <span class="availability-pill">Open to APM / PM</span>
+          </div>
+          <dl class="ledger-list">
+            <div class="ledger-row">
+              <dt>Current</dt>
+              <dd>AI Associate PM @ Stratzi.ai</dd>
+            </div>
+            <div class="ledger-row">
+              <dt>Previously</dt>
+              <dd>Product Associate @ Nerve Solutions</dd>
+            </div>
+            <div class="ledger-row">
+              <dt>Location</dt>
+              <dd>Mumbai → Bengaluru / Remote</dd>
+            </div>
+            <div class="ledger-row">
+              <dt>Domains</dt>
+              <dd>FinTech, Capital Markets, B2B SaaS, AI</dd>
+            </div>
+            <div class="ledger-row">
+              <dt>Education</dt>
+              <dd>MCA (VIT Chennai) · B.Sc. IT (Mumbai)</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+
+      <!-- Typographic Impact Strip (No generic boxy cards) -->
+      <div class="impact-strip" aria-label="Key Product Outcomes">
+        <div class="impact-metric">
+          <span class="metric-num">7 → 3</span>
+          <span class="metric-desc">Booking steps cut for MDTC AI (350+ bookings/mo)</span>
+        </div>
+        <div class="impact-metric">
+          <span class="metric-num">-40%</span>
+          <span class="metric-desc">Ops response time via AUM &amp; Risk redesign</span>
+        </div>
+        <div class="impact-metric">
+          <span class="metric-num">-30%</span>
+          <span class="metric-desc">Time-to-go-live across 10+ enterprise clients</span>
+        </div>
+        <div class="impact-metric">
+          <span class="metric-num">-20%</span>
+          <span class="metric-desc">Support tickets via self-serve &amp; structured RCA</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flagship Case Studies (Bento + Embedded Product Diagrams) -->
+    <section id="work" class="section container reveal">
+      <div class="section-head">
+        <div>
+          <span class="mono-eyebrow">01 // SELECTED WORK</span>
+          <h2 class="section-title">Flagship Case Studies</h2>
+        </div>
+        <p class="section-note">Click any case study to inspect problem framing, architecture trade-offs, and outcomes.</p>
+      </div>
+
+      <div class="bento-grid">
+        <!-- Flagship 1: MDTC (Wide Feature) -->
+        <article class="bento-card bento-wide">
+          <div class="bento-copy">
+            <div class="bento-meta">
+              <span class="badge-subtle">Stratzi.ai · 0-to-1 AI Launch</span>
+              <span class="mono-label">60+ Properties</span>
+            </div>
+            <h3 class="bento-title">MDTC Conversational Booking Assistant</h3>
+            <p class="bento-desc">
+              Replaced a fragmented 7-page Maharashtra Tourism reservation flow with a single
+              guided conversational interface spanning discovery, live availability, and booking confirmation.
+            </p>
+            <div class="bento-footer">
+              <button type="button" class="link-btn" data-open-case="mdtc">Read PM Breakdown →</button>
+            </div>
+          </div>
+
+          <!-- Interactive Funnel Simulator -->
+          <div class="visual-mock">
+            <div class="mock-bar">
+              <span class="mock-caption">INTERACTIVE FLOW // MDTC</span>
+              <div class="seg-control" role="tablist" aria-label="Compare booking flow">
+                <button type="button" class="seg-btn" data-flow-mode="before" aria-selected="false">Before (7 steps)</button>
+                <button type="button" class="seg-btn active" data-flow-mode="after" aria-selected="true">After (3 steps)</button>
+              </div>
+            </div>
+
+            <div id="flow-panel-after" class="flow-panel">
+              <div class="flow-steps-3">
+                <div class="sim-node active">
+                  <span class="flow-num">01</span>
+                  <strong>Intent &amp; Dates</strong>
+                  <span>Natural query</span>
+                </div>
+                <div class="sim-arrow">→</div>
+                <div class="sim-node active">
+                  <span class="flow-num">02</span>
+                  <strong>Live Match</strong>
+                  <span>60+ properties</span>
+                </div>
+                <div class="sim-arrow">→</div>
+                <div class="sim-node active">
+                  <span class="flow-num">03</span>
+                  <strong>Confirm</strong>
+                  <span>350+ bookings/mo</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="flow-panel-before" class="flow-panel" hidden>
+              <div class="flow-steps-7">
+                <span>1. Landing</span>
+                <span>2. Region</span>
+                <span>3. Property List</span>
+                <span>4. Dates</span>
+                <span>5. Room Type</span>
+                <span>6. Guest Form</span>
+                <span class="dropoff">7. Drop-off</span>
+              </div>
+              <p class="sim-note">Fragmented multi-page flow caused high mid-funnel abandonment.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Flagship 2: Nerve Solutions AUM & Risk -->
+        <article class="bento-card">
+          <div class="bento-meta">
+            <span class="badge-subtle">Nerve Solutions · Enterprise FinTech</span>
+          </div>
+          <h3 class="bento-title">Enterprise AUM &amp; Risk Platform</h3>
+          <p class="bento-desc">
+            Owned the redesign of real-time capital markets risk &amp; compliance workflows
+            (MTM P&amp;L, margin utilization, threshold alerts) and standardized onboarding for 10+ clients.
+          </p>
+          <div class="mini-telemetry" aria-hidden="true">
+            <div><span>Ops Response</span><strong>-40%</strong></div>
+            <div><span>Go-Live Time</span><strong>-30%</strong></div>
+            <div><span>Support Load</span><strong>-20%</strong></div>
+          </div>
+          <div class="bento-footer">
+            <button type="button" class="link-btn" data-open-case="aum">Read PM Breakdown →</button>
+          </div>
+        </article>
+
+        <!-- Flagship 3: CardIQ -->
+        <article class="bento-card">
+          <div class="bento-meta">
+            <span class="badge-live"><span class="live-dot"></span>Live Build</span>
+            <span class="mono-label">50+ Cards · 15+ Issuers</span>
+          </div>
+          <h3 class="bento-title">CardIQ — Deterministic-First Financial AI</h3>
+          <p class="bento-desc">
+            Built a credit card recommendation engine pairing a deterministic rules engine with
+            Vector RAG + LLM reasoning so fee and reward math never hallucinates.
+          </p>
+          <div class="arch-sim">
+            <div class="mock-bar">
+              <span class="mock-caption">ARCHITECTURE // COMPARE</span>
+              <div class="seg-control" role="tablist" aria-label="Compare AI architecture">
+                <button type="button" class="seg-btn" data-arch-mode="llm" aria-selected="false">Pure LLM</button>
+                <button type="button" class="seg-btn active" data-arch-mode="hybrid" aria-selected="true">Rules + RAG</button>
+              </div>
+            </div>
+            <div id="arch-panel-hybrid" class="arch-output ok">
+              <strong>✓ Deterministic Eligibility + Cited Math</strong>
+              <span>Rules filter income/CIBIL → RAG cites exact reward caps across 50+ cards.</span>
+            </div>
+            <div id="arch-panel-llm" class="arch-output warn" hidden>
+              <strong>⚠ Hallucination Risk on Financial Terms</strong>
+              <span>Pure LLM guesses reward caps &amp; lounge rules without source attribution.</span>
+            </div>
+          </div>
+          <div class="bento-footer">
+            <button type="button" class="link-btn" data-open-case="cardiq">Read PM Breakdown →</button>
+            <a href="https://ai-card-recommender.vercel.app" target="_blank" rel="noopener noreferrer" class="ext-link">
+              Open Live ↗
+            </a>
+          </div>
+        </article>
+      </div>
+
+      <!-- Designer's Index Table for Additional Builds & Teardowns -->
+      <div class="index-block">
+        <div class="index-header">
+          <span class="mono-eyebrow">MORE SHIPPED BUILDS &amp; PRODUCT WRITING</span>
+        </div>
+        <div class="index-list">
+          <div class="index-row">
+            <div class="index-name">
+              <strong>DerivAI — Options Strategy Builder</strong>
+              <span>Risk-defined Indian derivatives strategies (vertical spreads &amp; hedges) calibrated to account capital.</span>
+            </div>
+            <div class="index-tags">
+              <span>FinTech</span>
+              <span>Risk Modeling</span>
+            </div>
+            <div class="index-actions">
+              <button type="button" class="link-btn" data-open-case="derivai">Case →</button>
+              <a href="https://builder-stratgey.vercel.app" target="_blank" rel="noopener noreferrer" class="ext-link">Live ↗</a>
+            </div>
+          </div>
+
+          <div class="index-row">
+            <div class="index-name">
+              <strong>IPO Intelligence — Retail Analytics</strong>
+              <span>Real-time NSE/BSE subscription, GMP signals, and scoring framework with serverless caching.</span>
+            </div>
+            <div class="index-tags">
+              <span>Market Data</span>
+              <span>Serverless</span>
+            </div>
+            <div class="index-actions">
+              <button type="button" class="link-btn" data-open-case="ipo">Case →</button>
+              <a href="https://ipo-trackers.vercel.app" target="_blank" rel="noopener noreferrer" class="ext-link">Live ↗</a>
+            </div>
+          </div>
+
+          <div class="index-row">
+            <div class="index-name">
+              <strong>Pocketful — Discount Broker Teardown</strong>
+              <span>Competitive landscape, user personas, and activation/retention recommendations.</span>
+            </div>
+            <div class="index-tags">
+              <span>Broking</span>
+              <span>PDF Report</span>
+            </div>
+            <div class="index-actions">
+              <a
+                href="https://sahiljain23.netlify.app/Pocketful_Product_Analysis_Report.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ext-link"
+              >
+                Read PDF ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="index-row">
+            <div class="index-name">
+              <strong>EazyDiner — Product Case Study</strong>
+              <span>Dining discovery user journeys, market positioning, and growth levers.</span>
+            </div>
+            <div class="index-tags">
+              <span>Consumer Tech</span>
+              <span>PDF Case</span>
+            </div>
+            <div class="index-actions">
+              <a
+                href="https://sahiljain23.netlify.app/Eazydiner.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ext-link"
+              >
+                Read PDF ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Experience (Clean Two-Column Editorial Ledger) -->
+    <section id="experience" class="section container reveal">
+      <div class="section-head">
+        <div>
+          <span class="mono-eyebrow">02 // EXPERIENCE</span>
+          <h2 class="section-title">Career Track</h2>
+        </div>
+      </div>
+
+      <div class="exp-ledger">
+        <article class="exp-row">
+          <div class="exp-left">
+            <span class="exp-date">Jun 2026 – Present</span>
+            <h3 class="exp-company">Stratzi.ai</h3>
+            <p class="exp-domain">AI Products · Travel &amp; InsureTech</p>
+          </div>
+          <div class="exp-right">
+            <h4 class="exp-role">AI Associate Product Manager</h4>
+            <ul>
+              <li>Shipped the <strong>MDTC conversational booking assistant</strong> across 60+ properties, cutting completion from <strong>7 steps to 3</strong> (350+ bookings/month).</li>
+              <li>Mapped conversational intent onto <strong>4 integrated backend systems</strong> (property, availability, reservation, booking) with explicit fallback states.</li>
+              <li>Scoped lead management, customer tracking, and workflow automation for an <strong>InsureTech CRM</strong>.</li>
             </ul>
-        </nav>
+          </div>
+        </article>
 
-        <section class="hero" id="about">
-            <div class="hero-badge">Product Manager • Fintech Builder</div>
-            <h1>Hi, I'm Sahil Jain<br><span class="gradient-text">Building the Future of Fintech</span></h1>
-            <p>Product Manager with 1.5+ years building enterprise fintech platforms in capital markets. I translate complex trading workflows into intuitive systems and ship AI-powered products that solve real problems.</p>
-            <div class="hero-buttons">
-                <a href="#projects" class="btn btn-primary">View Projects →</a>
-                <a href="https://www.linkedin.com/in/sahiljain23" target="_blank" rel="noopener" class="btn btn-secondary">LinkedIn</a>
-                <a href="https://notion.so/sahiljain23/Product-Manager-2f92523f58b2803db867d30b392f179a" target="_blank" rel="noopener" class="btn btn-secondary">📓 Notion Portfolio</a>
-                <a href="mailto:sahil@gmail.com" class="btn btn-secondary">Get in Touch</a>
-            </div>
-        </section>
+        <article class="exp-row">
+          <div class="exp-left">
+            <span class="exp-date">Sep 2024 – Apr 2026</span>
+            <h3 class="exp-company">Nerve Solutions</h3>
+            <p class="exp-domain">B2B FinTech · Capital Markets</p>
+          </div>
+          <div class="exp-right">
+            <h4 class="exp-role">Product Associate</h4>
+            <ul>
+              <li>Owned the <strong>AUM &amp; Risk Dashboard redesign</strong> across MTM P&amp;L, net positions, and margin alerts — cutting operational response time by <strong>40%</strong>.</li>
+              <li>Re-engineered onboarding workflows and runbooks for <strong>10+ enterprise clients</strong>, reducing time-to-go-live by <strong>30%</strong>.</li>
+              <li>Launched self-serve resolution paths and structured RCA processes, cutting recurring support tickets by <strong>20%</strong>.</li>
+            </ul>
+          </div>
+        </article>
 
-        <section class="stats">
-            <div class="stat-card"><div class="stat-number">1.5+</div><div class="stat-label">Years Experience</div></div>
-            <div class="stat-card"><div class="stat-number">10+</div><div class="stat-label">Enterprise Clients</div></div>
-            <div class="stat-card"><div class="stat-number">40%</div><div class="stat-label">Response Time Reduction</div></div>
-            <div class="stat-card"><div class="stat-number">4</div><div class="stat-label">Live AI Products</div></div>
-        </section>
+        <article class="exp-row">
+          <div class="exp-left">
+            <span class="exp-date">Aug 2023 – May 2024</span>
+            <h3 class="exp-company">Solytics Partners</h3>
+            <p class="exp-domain">Cloud Infrastructure &amp; Security</p>
+          </div>
+          <div class="exp-right">
+            <h4 class="exp-role">IT Security &amp; DevOps Intern</h4>
+            <ul>
+              <li>Automated operational workflows in Bash &amp; PowerShell (<strong>-40% manual effort</strong>) and provisioned AWS infra via Terraform (<strong>+15% uptime</strong>).</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
 
-        <section class="section" id="experience">
-            <div class="section-header">
-                <h2 class="section-title">Experience</h2>
-                <p class="section-subtitle">Building scalable fintech products and infrastructure</p>
-            </div>
-            <div class="timeline">
-                <div class="timeline-item">
-                    <div class="timeline-header">
-                        <h3 class="timeline-title">Product Associate</h3>
-                        <div class="timeline-meta">
-                            <span>🏢 Nerve Solutions</span>
-                            <span>📍 FinTech Platform Product</span>
-                            <span>📅 Sep 2024 – Present</span>
-                        </div>
-                    </div>
-                    <div class="timeline-content">
-                        <ul>
-                            <li>Built AUM visibility platform enabling key business metrics tracking → reduced response time by 40%</li>
-                            <li>Owned core product workflows, identifying friction in user journeys and system reliability</li>
-                            <li>Collaborated cross-functionally with engineering, design, and operations to ship scalable platform features</li>
-                            <li>Worked on backend-driven systems with complex data pipelines and real-time processing</li>
-                            <li>Led onboarding for 10+ enterprise clients → reduced go-live time by 30%</li>
-                            <li>Designed support workflows reducing tickets by 20% and improving customer experience</li>
-                            <li>Owned incident management and RCA processes, minimizing downtime</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-header">
-                        <h3 class="timeline-title">IT Security & DevOps Intern</h3>
-                        <div class="timeline-meta">
-                            <span>🏢 Solytics Partners</span>
-                            <span>📅 Aug 2023 – May 2024</span>
-                        </div>
-                    </div>
-                    <div class="timeline-content">
-                        <ul>
-                            <li>Automated operational workflows using Bash & PowerShell → reduced manual effort by 40%</li>
-                            <li>Improved system reliability across hybrid infrastructure → increased uptime by 15%</li>
-                            <li>Deployed secure AWS environments using Terraform</li>
-                            <li>Supported vulnerability assessment & remediation processes</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </section>
+    <!-- PM Craft & Credentials -->
+    <section id="craft" class="section container reveal">
+      <div class="section-head">
+        <div>
+          <span class="mono-eyebrow">03 // CRAFT &amp; TOOLKIT</span>
+          <h2 class="section-title">How I Work</h2>
+        </div>
+      </div>
 
-        <section class="section" id="projects">
-            <div class="section-header">
-                <h2 class="section-title">Live Projects</h2>
-                <p class="section-subtitle">AI-powered fintech products solving real problems</p>
-            </div>
-            <div class="projects-grid">
-                <div class="project-card">
-                    <div class="project-icon">🎯</div>
-                    <h3 class="project-title">AI Credit Card Recommender</h3>
-                    <p class="project-description">Decision-grade fintech AI system covering 50+ credit cards across 15+ issuers with structured, verifiable data. Hybrid architecture combining rule engine, RAG, and LLM for zero-hallucination recommendations.</p>
-                    <div class="project-tags"><span class="tag">AI/ML</span><span class="tag">RAG</span><span class="tag">LLM</span><span class="tag">Vector DB</span><span class="tag">Next.js</span></div>
-                    <a href="#" class="project-link">View Live Project →</a>
-                </div>
+      <div class="craft-grid">
+        <div class="craft-col">
+          <h3>Product &amp; Strategy</h3>
+          <p>Product Discovery, PRDs &amp; User Stories, Roadmapping, Prioritization, MVP Scoping, Stakeholder Alignment, Agile/Scrum</p>
+        </div>
+        <div class="craft-col">
+          <h3>Data &amp; Experimentation</h3>
+          <p>SQL, Funnel Analysis, A/B Testing, Product Metrics, Dashboarding, Root Cause Analysis (RCA)</p>
+        </div>
+        <div class="craft-col">
+          <h3>Applied AI &amp; Guardrails</h3>
+          <p>Conversational UX, Deterministic-First Rules Engines, RAG &amp; Vector Search, Prompt Design, Fallback State Design</p>
+        </div>
+        <div class="craft-col">
+          <h3>Systems &amp; Cloud</h3>
+          <p>REST APIs, Real-Time Market Data Pipelines, AWS / Azure (AZ-900), JIRA, Confluence, GitHub</p>
+        </div>
+      </div>
 
-                <div class="project-card">
-                    <div class="project-icon">📊</div>
-                    <h3 class="project-title">DerivAI - Options Strategy Builder</h3>
-                    <p class="project-description">AI system generating risk-defined options strategies (spreads, hedges) for Indian derivatives. Features position sizing, breakeven, and risk-reward visualization with capital-aware recommendations.</p>
-                    <div class="project-tags"><span class="tag">Options Trading</span><span class="tag">AI</span><span class="tag">Risk Analysis</span><span class="tag">React</span></div>
-                    <a href="#" class="project-link">View Live Project →</a>
-                </div>
+      <div class="creds-bar">
+        <div>
+          <span class="mono-label">EDUCATION</span>
+          <p><strong>MCA</strong>, VIT Chennai (2022–2024, GPA 7.94) · <strong>B.Sc. IT</strong>, University of Mumbai (2019–2022, CGPA 8.45)</p>
+        </div>
+        <div>
+          <span class="mono-label">CERTIFICATIONS</span>
+          <p>Microsoft Azure Fundamentals (AZ-900) · GRC Masterclass · Mastercard Cybersecurity</p>
+        </div>
+      </div>
+    </section>
 
-                <div class="project-card">
-                    <div class="project-icon">📈</div>
-                    <h3 class="project-title">IPO Trackers</h3>
-                    <p class="project-description">Real-time IPO analytics platform integrating NSE/BSE with external signals (GMP, sentiment). Serverless architecture with caching for optimal performance and scoring system for listing gain probability.</p>
-                    <div class="project-tags"><span class="tag">Real-time Data</span><span class="tag">Analytics</span><span class="tag">Serverless</span><span class="tag">API Integration</span></div>
-                    <a href="#" class="project-link">View Live Project →</a>
-                </div>
+    <!-- Contact -->
+    <section id="contact" class="section container reveal">
+      <div class="contact-panel">
+        <div>
+          <span class="mono-eyebrow">OPEN TO APM / PM / AI PM ROLES</span>
+          <h2 class="contact-title">Let's build something clear and useful.</h2>
+          <p class="contact-sub">
+            Based in Mumbai, open to <strong>Bengaluru</strong> or <strong>Remote (India)</strong>.
+          </p>
+        </div>
+        <div class="contact-buttons">
+          <a href="mailto:jainsahil676@gmail.com" class="btn btn-primary">jainsahil676@gmail.com</a>
+          <button type="button" class="btn btn-secondary" id="copy-email-btn" data-copy="jainsahil676@gmail.com">
+            Copy Email
+          </button>
+          <a
+            href="https://www.linkedin.com/in/sahil-jain-7a374b199/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-text"
+          >
+            LinkedIn ↗
+          </a>
+          <a
+            href="https://github.com/sahil23032001"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-text"
+          >
+            GitHub ↗
+          </a>
+          <a href="tel:+918268861540" class="btn btn-text">+91 8268861540</a>
+        </div>
+      </div>
+    </section>
+  </main>
 
-                <div class="project-card">
-                    <div class="project-icon">⚡</div>
-                    <h3 class="project-title">AUM Platform</h3>
-                    <p class="project-description">Enterprise platform enabling visibility into key business metrics and operational performance. Built with focus on reliability, SLA adherence, and seamless data flow across systems.</p>
-                    <div class="project-tags"><span class="tag">Enterprise</span><span class="tag">Data Pipelines</span><span class="tag">Real-time</span><span class="tag">Product Management</span></div>
-                    <a href="#" class="project-link">Inquire →</a>
-                </div>
-
-                <div class="project-card">
-                    <div class="project-icon">🍽️</div>
-                    <h3 class="project-title">EazyDiner — Product Case Study</h3>
-                    <p class="project-description">Deep-dive product analysis of EazyDiner: market positioning, user journeys, growth levers, and product opportunities across India's restaurant discovery & reservations space.</p>
-                    <div class="project-tags"><span class="tag">Product Strategy</span><span class="tag">Case Study</span><span class="tag">Consumer Tech</span><span class="tag">Growth</span></div>
-                    <a href="Eazydiner.pdf" target="_blank" rel="noopener" class="project-link">📄 View PDF →</a>
-                </div>
-
-                <div class="project-card">
-                    <div class="project-icon">📑</div>
-                    <h3 class="project-title">Pocketful — Product Analysis Report</h3>
-                    <p class="project-description">Comprehensive product analysis of Pocketful: discount broker landscape, feature teardown, user persona mapping, and prioritized recommendations to improve activation and retention.</p>
-                    <div class="project-tags"><span class="tag">Fintech</span><span class="tag">Broking</span><span class="tag">Product Analysis</span><span class="tag">Report</span></div>
-                    <a href="Pocketful_Product_Analysis_Report.pdf" target="_blank" rel="noopener" class="project-link">📄 View PDF →</a>
-                </div>
-
-                <div class="project-card">
-                    <div class="project-icon">📓</div>
-                    <h3 class="project-title">Notion Product Portfolio</h3>
-                    <p class="project-description">My full product manager portfolio on Notion — frameworks, case studies, PRDs, product teardowns, and writing. The most up-to-date view of how I think and work.</p>
-                    <div class="project-tags"><span class="tag">Portfolio</span><span class="tag">PRDs</span><span class="tag">Frameworks</span><span class="tag">Notion</span></div>
-                    <a href="https://notion.so/sahiljain23/Product-Manager-2f92523f58b2803db867d30b392f179a" target="_blank" rel="noopener" class="project-link">🔗 Open Notion Portfolio →</a>
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="skills">
-            <div class="section-header">
-                <h2 class="section-title">Skills & Expertise</h2>
-                <p class="section-subtitle">Full-stack product thinking with technical depth</p>
-            </div>
-            <div class="skills-grid">
-                <div class="skill-category"><h3>🎯 Product Management</h3><div class="skill-list"><span class="skill-item">Product Discovery</span><span class="skill-item">PRDs</span><span class="skill-item">Roadmapping</span><span class="skill-item">Prioritization</span><span class="skill-item">Agile/Scrum</span><span class="skill-item">User Stories</span><span class="skill-item">Stakeholder Management</span></div></div>
-                <div class="skill-category"><h3>📊 Data & Analytics</h3><div class="skill-list"><span class="skill-item">SQL</span><span class="skill-item">Data Analysis</span><span class="skill-item">Product Metrics</span><span class="skill-item">Funnel Analysis</span><span class="skill-item">A/B Testing</span><span class="skill-item">Dashboarding</span></div></div>
-                <div class="skill-category"><h3>🤖 AI & Emerging Tech</h3><div class="skill-list"><span class="skill-item">LLMs</span><span class="skill-item">RAG Systems</span><span class="skill-item">Prompt Engineering</span><span class="skill-item">Vector Embeddings</span><span class="skill-item">AI Product Workflows</span></div></div>
-                <div class="skill-category"><h3>⚙️ Systems & Technical</h3><div class="skill-list"><span class="skill-item">APIs</span><span class="skill-item">Data Pipelines</span><span class="skill-item">System Design</span><span class="skill-item">AWS</span><span class="skill-item">Azure</span><span class="skill-item">Terraform</span></div></div>
-                <div class="skill-category"><h3>🛠️ Tools & Platforms</h3><div class="skill-list"><span class="skill-item">JIRA</span><span class="skill-item">Confluence</span><span class="skill-item">GitHub</span><span class="skill-item">Excel</span><span class="skill-item">Google Sheets</span><span class="skill-item">Bash/PowerShell</span></div></div>
-                <div class="skill-category"><h3>🎓 Certifications</h3><div class="skill-list"><span class="skill-item">Azure Fundamentals (AZ-900)</span><span class="skill-item">GRC Masterclass</span><span class="skill-item">Mastercard Cybersecurity</span></div></div>
-            </div>
-        </section>
-
-        <section class="contact" id="contact">
-            <div class="contact-content">
-                <h2>Let's Build Something Amazing</h2>
-                <p>Open to product management roles, fintech collaborations, and interesting conversations</p>
-                <div class="contact-links">
-                    <a href="mailto:sahil@gmail.com" class="social-link">📧 Email</a>
-                    <a href="https://www.linkedin.com/in/sahiljain23" target="_blank" rel="noopener" class="social-link">💼 LinkedIn</a>
-                    <a href="https://notion.so/sahiljain23/Product-Manager-2f92523f58b2803db867d30b392f179a" target="_blank" rel="noopener" class="social-link">📓 Notion Portfolio</a>
-                    <a href="tel:+918268861540" class="social-link">📱 +91 8268861540</a>
-                </div>
-            </div>
-        </section>
-
-        <footer>
-            <p>© 2024 Sahil Jain. Built with precision and purpose.</p>
-            <div class="footer-links">
-                <a href="#projects">AI Card Recommender</a>
-                <a href="#projects">DerivAI</a>
-                <a href="#projects">IPO Trackers</a>
-                <a href="Eazydiner.pdf" target="_blank" rel="noopener">EazyDiner PDF</a>
-                <a href="Pocketful_Product_Analysis_Report.pdf" target="_blank" rel="noopener">Pocketful PDF</a>
-                <a href="https://notion.so/sahiljain23/Product-Manager-2f92523f58b2803db867d30b392f179a" target="_blank" rel="noopener">Notion Portfolio</a>
-            </div>
-        </footer>
+  <footer class="site-footer container">
+    <span>© <span id="year">2026</span> Sahil Jain</span>
+    <div class="footer-links">
+      <a href="#work">Work</a>
+      <a href="#experience">Experience</a>
+      <a
+        href="https://notion.so/sahiljain23/Product-Manager-2f92523f58b2803db867d30b392f179a"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Notion Portfolio
+      </a>
+      <a
+        href="https://www.linkedin.com/in/sahil-jain-7a374b199/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        LinkedIn
+      </a>
+      <a
+        href="https://github.com/sahil23032001"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        GitHub
+      </a>
     </div>
+  </footer>
+
+  <!-- Case Study Modal -->
+  <div id="case-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-panel">
+      <button type="button" class="modal-close" aria-label="Close case study" data-close-modal>✕</button>
+      <span id="modal-tag" class="mono-label"></span>
+      <h3 id="modal-title" class="modal-title"></h3>
+      <p id="modal-subtitle" class="modal-subtitle"></p>
+
+      <div class="modal-grid">
+        <div class="modal-block">
+          <h4>Problem</h4>
+          <p id="modal-problem"></p>
+        </div>
+        <div class="modal-block">
+          <h4>Product &amp; Architecture</h4>
+          <p id="modal-solution"></p>
+        </div>
+        <div class="modal-block">
+          <h4>Key Trade-off</h4>
+          <p id="modal-tradeoff"></p>
+        </div>
+        <div class="modal-block">
+          <h4>Outcome &amp; Impact</h4>
+          <p id="modal-impact"></p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <a id="modal-live-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" hidden>
+          Open Live Build ↗
+        </a>
+        <button type="button" class="btn btn-secondary" data-close-modal>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command Palette (Cmd+K) -->
+  <div id="cmd-modal" class="modal" role="dialog" aria-modal="true" aria-label="Quick Command Menu" hidden>
+    <div class="modal-backdrop" data-close-cmd></div>
+    <div class="cmd-panel">
+      <div class="cmd-head">
+        <span class="mono-label">QUICK COMMANDS</span>
+        <button type="button" class="cmd-esc" data-close-cmd>ESC</button>
+      </div>
+      <div class="cmd-list" role="menu">
+        <button type="button" class="cmd-item" data-cmd-case="mdtc">
+          <span>Inspect MDTC 7→3 Booking Case Study</span>
+          <kbd>Case</kbd>
+        </button>
+        <button type="button" class="cmd-item" data-cmd-case="aum">
+          <span>Inspect Enterprise AUM &amp; Risk (-40%)</span>
+          <kbd>Case</kbd>
+        </button>
+        <button type="button" class="cmd-item" data-cmd-case="cardiq">
+          <span>Inspect CardIQ Deterministic AI</span>
+          <kbd>Case</kbd>
+        </button>
+        <a href="https://ai-card-recommender.vercel.app" target="_blank" rel="noopener noreferrer" class="cmd-item">
+          <span>Launch CardIQ Live App</span>
+          <kbd>↗</kbd>
+        </a>
+        <a href="https://builder-stratgey.vercel.app" target="_blank" rel="noopener noreferrer" class="cmd-item">
+          <span>Launch DerivAI Live App</span>
+          <kbd>↗</kbd>
+        </a>
+        <a href="https://ipo-trackers.vercel.app" target="_blank" rel="noopener noreferrer" class="cmd-item">
+          <span>Launch IPO Intelligence Live App</span>
+          <kbd>↗</kbd>
+        </a>
+        <a href="https://github.com/sahil23032001/resume" target="_blank" rel="noopener noreferrer" class="cmd-item">
+          <span>Open GitHub (sahil23032001/resume)</span>
+          <kbd>↗</kbd>
+        </a>
+        <button type="button" class="cmd-item" id="cmd-copy-email">
+          <span>Copy Email (jainsahil676@gmail.com)</span>
+          <kbd>Copy</kbd>
+        </button>
+        <button type="button" class="cmd-item" id="cmd-toggle-theme">
+          <span>Toggle Light / Dark Theme</span>
+          <kbd>Theme</kbd>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Free Client-Side Portfolio Assistant -->
+  <button
+    type="button"
+    id="chat-fab"
+    class="chat-fab"
+    aria-label="Ask Sahil's PM Assistant"
+    aria-expanded="false"
+    aria-controls="chat-widget"
+  >
+    <span class="chat-fab-dot" aria-hidden="true"></span>
+    <span>Ask about Sahil</span>
+  </button>
+
+  <aside
+    id="chat-widget"
+    class="chat-widget"
+    role="dialog"
+    aria-label="Sahil Jain Portfolio Assistant"
+    hidden
+  >
+    <div class="chat-header">
+      <div>
+        <strong>Ask Sahil's PM Brief</strong>
+        <span id="chat-mode-label">Deterministic RAG · $0/mo</span>
+      </div>
+      <button type="button" id="chat-close" class="chat-close" aria-label="Close chat">✕</button>
+    </div>
+
+    <div id="chat-messages" class="chat-messages" aria-live="polite">
+      <div class="chat-msg bot">
+        Hi! I'm a zero-hallucination, client-side assistant trained on Sahil's verified resume &amp; case studies. Ask about his experience, metrics, live builds, or availability.
+      </div>
+    </div>
+
+    <div class="chat-chips" aria-label="Suggested questions">
+      <button type="button" class="chat-chip" data-q="Tell me about MDTC 7 to 3">MDTC 7→3</button>
+      <button type="button" class="chat-chip" data-q="What did you ship at Nerve Solutions?">Nerve Solutions</button>
+      <button type="button" class="chat-chip" data-q="How does CardIQ work?">CardIQ</button>
+      <button type="button" class="chat-chip" data-q="Location, notice period, and contact?">Availability</button>
+    </div>
+
+    <form id="chat-form" class="chat-form">
+      <input
+        id="chat-input"
+        type="text"
+        placeholder="Ask about projects, SQL, AI, or fintech..."
+        autocomplete="off"
+        required
+      />
+      <button type="submit">Send</button>
+    </form>
+  </aside>
+
+  <script src="script.js?v=11"></script>
 </body>
 </html>
