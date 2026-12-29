@@ -62,6 +62,7 @@
 
   let idx = 0;
   let state = { growth: 55, trust: 55, vel: 55, arr: 55 };
+  let runLog = [];
   let soundOn = true;
   let busy = false;
   let audioCtx = null;
@@ -271,7 +272,10 @@
       if (busy) return;
       const m = MEETINGS[idx];
       const c = m?.choices[Number(b.dataset.pick)];
-      if (c) applyOutcome(c.d, c.out, c.moods);
+      if (c) {
+        runLog.push(`M${idx + 1} (${m.title}): ${c.t}`);
+        applyOutcome(c.d, c.out, c.moods);
+      }
     });
   });
 
@@ -285,6 +289,7 @@
     busy = true;
     toast('⚡ Room reacting to your comeback...');
     const m = MEETINGS[idx];
+    runLog.push(`M${idx + 1} (${m.title}): "${txt}"`);
     const ai = await scoreWithBackend(m, txt);
     if (ai) {
       applyOutcome(ai.d, ai.out, { MG: '👀 Reacting', AK: '⚡ Reacting', RD: '💬 Listening', MC: '⚖️ Judging' });
@@ -296,6 +301,33 @@
     busy = false;
   });
 
+  async function judgeRunWithLLM(val, score, failed) {
+    const judgeEl = document.getElementById('wr-judge-text');
+    if (!judgeEl) return;
+    judgeEl.textContent = '⚖️ Board Judge (Groq Llama 3.1) is reviewing your 4 meetings...';
+    const summary = `Decisions:\n${runLog.join('\n')}\nFinal Valuation: $${val}M | PM Score: ${score}/1000 | Growth: ${state.growth}%, Trust: ${state.trust}%, Velocity: ${state.vel}%, ARR: ${state.arr}%${failed ? ` | Collapsed: ${failed}` : ''}`;
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          query: 'Act as a sharp, witty Silicon Valley Board Judge. Give a 2-sentence verdict judging this PM’s 4 decisions and final valuation/score.',
+          context: summary,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.reply) {
+          judgeEl.textContent = data.reply;
+          return;
+        }
+      }
+    } catch {}
+    judgeEl.textContent = failed
+      ? `Board Judge: Letting ${failed.toUpperCase()} hit 0% ended the quarter early — next run, balance aggression with team trust.`
+      : `Board Judge: Closed at $${val}M valuation (${score}/1000) — strong command of trade-offs across all 4 meetings.`;
+  }
+
   document.getElementById('wr-next-btn')?.addEventListener('click', () => {
     tick(580);
     const failed = ['growth', 'trust', 'vel', 'arr'].find((k) => state[k] <= 0);
@@ -306,6 +338,7 @@
       document.getElementById('wr-final-val').textContent = `$${val}M`;
       document.getElementById('wr-final-score').textContent = `${score} / 1000`;
       document.getElementById('wr-end-stats').innerHTML = `<span>📈 ${state.growth}%</span><span>🛡️ ${state.trust}%</span><span>⚡ ${state.vel}%</span><span>💰 ${state.arr}%</span>`;
+      judgeRunWithLLM(val, score, failed);
       if (failed) {
         document.getElementById('wr-end-badge').textContent = 'FIRED BY THE BOARD';
         document.getElementById('wr-end-title').textContent = `${failed.toUpperCase()} hit 0%`;
@@ -328,6 +361,7 @@
   function startRun() {
     idx = 0;
     state = { growth: 55, trust: 55, vel: 55, arr: 55 };
+    runLog = [];
     const defaultMoods = { MG: '😤 Ready', AK: '🙄 Skeptical', RD: '🎨 Focused', MC: '⚖️ Watching' };
     Object.entries(defaultMoods).forEach(([k, txt]) => {
       const el = document.getElementById(`mood-${k}`);
