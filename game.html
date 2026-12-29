@@ -1,206 +1,41 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Product War Room — Sahil Jain</title>
-  <meta name="description" content="POV Conference Table PM Simulator: Fight stakeholders, be toxic or diplomatic, and grow valuation across 4 real-life meetings." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="styles.css?v=30" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Read the Room: a boardroom game by Sahil Jain</title>
+  <meta name="description" content="You're the PM. Five people want five different things and you have 45 minutes. Ask, show evidence, say your piece, then call the vote." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Read the Room: a boardroom game for product people" />
+  <meta property="og:description" content="Five people. Five opinions. 45 minutes. Can you be right and get a yes?" />
+  <meta property="og:url" content="https://sahiljain23.netlify.app/game.html" />
+  <meta property="og:image" content="https://sahiljain23.netlify.app/assets/images/read-the-room.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="627" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href="boardroom/fonts/kalam-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="boardroom/boardroom.css" />
 </head>
-<body class="war-room-body">
-  <div class="ambient-mesh" aria-hidden="true"></div>
-
-  <!-- Animated Whiteboard Meeting Background -->
-  <div class="meeting-bg" aria-hidden="true">
-    <svg class="meeting-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" fill="none">
-      <rect x="110" y="60" width="980" height="440" rx="18" stroke="currentColor" stroke-opacity="0.07" stroke-width="2" stroke-dasharray="8 8"/>
-      <path class="doodle-draw" d="M165 140 C 230 95, 310 170, 380 120" stroke="#60a5fa" stroke-opacity="0.22" stroke-width="2.5" stroke-linecap="round"/>
-      <g class="doodle-float">
-        <rect x="160" y="210" width="76" height="68" rx="6" fill="#f59e0b" fill-opacity="0.08" stroke="#f59e0b" stroke-opacity="0.25" stroke-width="1.5" transform="rotate(-4 198 244)"/>
-      </g>
-      <g class="doodle-float-slow">
-        <rect x="965" y="130" width="78" height="70" rx="6" fill="#22c55e" fill-opacity="0.08" stroke="#22c55e" stroke-opacity="0.25" stroke-width="1.5" transform="rotate(5 1004 165)"/>
-      </g>
-    </svg>
-  </div>
-
-  <header class="masthead container">
-    <a href="index.html" class="brand">
-      <span>← Portfolio</span>
-      <span class="brand-tag">WAR ROOM // POV</span>
-    </a>
-    <div class="masthead-right">
-      <button type="button" class="cmd-pill" id="wr-sound-btn" aria-pressed="true">♪ Sound</button>
-      <button type="button" class="cmd-pill" id="theme-toggle">☀</button>
-    </div>
+<body>
+  <header class="bar">
+    <a href="index.html" id="home-link">Sahil Jain</a>
+    <p id="status" role="status">Setting out the chairs</p>
+    <button type="button" id="sound" aria-pressed="true">Sound on</button>
   </header>
 
-  <main class="container wr-shell">
-    <!-- Screen 1: Intro -->
-    <section class="wr-screen wr-intro" id="wr-intro">
-      <div class="wr-intro-badge">POV CONFERENCE TABLE · 4 MEETINGS</div>
-      <h1 class="wr-title">Survive the <em>Boardroom</em></h1>
-      <p class="wr-sub">
-        You're sitting across the table from <strong>Growth</strong>, <strong>Engineering</strong>, <strong>Design</strong>, and <strong>Compliance</strong>.
-        Push back, get toxic, or align the room — every reply shifts your live <strong>Company Valuation</strong> and <strong>PM Score</strong>.
-      </p>
-      <div class="wr-cast" aria-hidden="true">
-        <div class="wr-cast-item"><div class="wr-mini-char" data-char="MG"></div><span>Maya · Growth</span></div>
-        <div class="wr-cast-item"><div class="wr-mini-char" data-char="AK"></div><span>Arjun · Eng</span></div>
-        <div class="wr-cast-item"><div class="wr-mini-char" data-char="RD"></div><span>Riya · Design</span></div>
-        <div class="wr-cast-item"><div class="wr-mini-char" data-char="MC"></div><span>Meera · Risk</span></div>
-      </div>
-      <button type="button" class="btn btn-primary wr-start-btn" id="wr-start-btn">Take Your Seat →</button>
-      <p class="wr-hint">Powered by Render + Groq Llama 3.1 · Keys 1 / 2 / 3 or type your own comeback</p>
-    </section>
-
-    <!-- Screen 2: POV Conference Table -->
-    <section class="wr-screen wr-board" id="wr-board" hidden>
-      <!-- Top HUD -->
-      <div class="wr-hud">
-        <div class="wr-hud-left">
-          <span class="mono-label" id="wr-week-label">MEETING 1 OF 4</span>
-          <strong class="wr-arr-ticker" id="wr-val-ticker">Valuation: $1.20M · Score: 550</strong>
-        </div>
-        <div class="workflow-controls">
-          <button type="button" class="cmd-pill" id="wr-ai-challenge-btn" title="Generate a brand-new challenge with Groq AI">⚡ AI Challenge</button>
-          <button type="button" class="cmd-pill" id="wr-restart-btn">↻ Restart</button>
-        </div>
-      </div>
-
-      <!-- 4 Meters -->
-      <div class="wr-meters">
-        <div class="wr-meter"><div class="wr-m-top"><span>📈 Growth</span><strong id="wr-v-growth">55</strong></div><div class="wr-m-track"><div id="wr-b-growth" style="width:55%"></div></div></div>
-        <div class="wr-meter"><div class="wr-m-top"><span>🛡️ Trust</span><strong id="wr-v-trust">55</strong></div><div class="wr-m-track"><div id="wr-b-trust" style="width:55%"></div></div></div>
-        <div class="wr-meter"><div class="wr-m-top"><span>⚡ Velocity</span><strong id="wr-v-vel">55</strong></div><div class="wr-m-track"><div id="wr-b-vel" style="width:55%"></div></div></div>
-        <div class="wr-meter"><div class="wr-m-top"><span>💰 ARR</span><strong id="wr-v-arr">55</strong></div><div class="wr-m-track"><div id="wr-b-arr" style="width:55%"></div></div></div>
-      </div>
-
-      <!-- POV Conference Table Scene: All 4 People Sitting Together -->
-      <div class="table-room">
-        <div class="seats-row" id="seats-row">
-          <div class="seat" data-seat="MG">
-            <span class="seat-mood" id="mood-MG">😤 Ready</span>
-            <div class="seat-avatar" data-char="MG"></div>
-            <strong class="seat-name">Maya</strong>
-            <small>VP Growth</small>
-          </div>
-          <div class="seat" data-seat="AK">
-            <span class="seat-mood" id="mood-AK">🙄 Skeptical</span>
-            <div class="seat-avatar" data-char="AK"></div>
-            <strong class="seat-name">Arjun</strong>
-            <small>Eng Lead</small>
-          </div>
-          <div class="seat" data-seat="RD">
-            <span class="seat-mood" id="mood-RD">🎨 Focused</span>
-            <div class="seat-avatar" data-char="RD"></div>
-            <strong class="seat-name">Riya</strong>
-            <small>Design</small>
-          </div>
-          <div class="seat" data-seat="MC">
-            <span class="seat-mood" id="mood-MC">⚖️ Watching</span>
-            <div class="seat-avatar" data-char="MC"></div>
-            <strong class="seat-name">Meera</strong>
-            <small>Risk</small>
-          </div>
-        </div>
-
-        <!-- Physical Conference Table Surface -->
-        <div class="conference-table">
-          <div class="table-props" aria-hidden="true">
-            <span class="prop-laptop">💻</span>
-            <span class="prop-coffee">☕</span>
-            <span class="prop-deck" id="wr-scene-tag">MEETING 1 · LAUNCH EVE</span>
-            <span class="prop-coffee">☕</span>
-            <span class="prop-laptop">💻</span>
-          </div>
-
-          <h2 class="wr-scene-title" id="wr-scene-title">The Hallucinating Card Bot</h2>
-
-          <!-- Active Speakers across the table -->
-          <div class="table-dialogue">
-            <div class="t-bubble">
-              <strong id="wr-n1">Maya · VP Growth</strong>
-              <p id="wr-q1"></p>
-            </div>
-            <div class="t-bubble alt">
-              <strong id="wr-n2">Arjun · Eng Lead</strong>
-              <p id="wr-q2"></p>
-            </div>
-          </div>
-
-          <!-- Your Seat POV Label -->
-          <div class="your-seat-bar">
-            <span class="mono-label">YOUR SEAT (THE PM) · RESPOND TO THE ROOM</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Response Choices (Toxic / Data Pushback / Collaborative) -->
-      <div class="wr-choices" id="wr-choices">
-        <button type="button" class="wr-choice toxic" data-pick="0">
-          <span class="wr-key">1</span>
-          <span class="wf-badge">🔥 SAVAGE / TOXIC</span>
-          <strong id="wr-c0-t"></strong>
-          <small id="wr-c0-s"></small>
-        </button>
-        <button type="button" class="wr-choice" data-pick="1">
-          <span class="wr-key">2</span>
-          <span class="wf-badge">🧊 COLD DATA</span>
-          <strong id="wr-c1-t"></strong>
-          <small id="wr-c1-s"></small>
-        </button>
-        <button type="button" class="wr-choice" data-pick="2">
-          <span class="wr-key">3</span>
-          <span class="wf-badge">🤝 ALIGN ROOM</span>
-          <strong id="wr-c2-t"></strong>
-          <small id="wr-c2-s"></small>
-        </button>
-      </div>
-
-      <!-- Custom Toxic / Smart Comeback -->
-      <form class="sim-custom-form" id="wr-custom-form">
-        <input id="wr-custom-input" type="text" placeholder="Type your own toxic comeback or smart PM call (Groq LLM evaluates live)..." autocomplete="off" />
-        <button type="submit">Speak →</button>
-      </form>
-
-      <!-- Outcome Beat -->
-      <div class="wr-outcome" id="wr-outcome" hidden>
-        <div class="wr-outcome-deltas" id="wr-outcome-deltas"></div>
-        <p class="wr-outcome-text" id="wr-outcome-text"></p>
-        <button type="button" class="btn btn-primary" id="wr-next-btn">Next Meeting →</button>
-      </div>
-    </section>
-
-    <!-- Screen 3: Final Score & Valuation Verdict -->
-    <section class="wr-screen wr-end" id="wr-end" hidden>
-      <span class="wr-intro-badge" id="wr-end-badge">QUARTER VERDICT</span>
-      <h2 class="wr-title" id="wr-end-title">The Ruthless Shipper</h2>
-      <div class="final-value-box">
-        <div><span class="mono-label">FINAL VALUATION</span><strong id="wr-final-val">$4.20M</strong></div>
-        <div><span class="mono-label">PM SCORE</span><strong id="wr-final-score">820 / 1000</strong></div>
-      </div>
-      <p class="wr-sub" id="wr-end-sub"></p>
-      <div class="wr-judge-box" id="wr-judge-box">
-        <span class="mono-label">⚖️ BOARD JUDGE (GROQ LLAMA 3.1)</span>
-        <p id="wr-judge-text">Reviewing your 4 decisions...</p>
-      </div>
-      <div class="wr-end-stats" id="wr-end-stats"></div>
-      <div class="wr-end-actions">
-        <button type="button" class="btn btn-primary" id="wr-share-btn">Copy Valuation &amp; Score</button>
-        <button type="button" class="btn btn-secondary" id="wr-replay-btn">New Boardroom Run ↻</button>
-        <a href="index.html" class="btn btn-ghost">Back to Portfolio</a>
-      </div>
-    </section>
+  <main>
+    <div class="stage">
+      <canvas id="stage" role="img" aria-label="A hand-drawn boardroom with five colleagues around a table"></canvas>
+    </div>
+    <section class="panel" id="panel" aria-label="Your side of the table"></section>
+    <div class="sr" id="transcript" aria-live="polite"></div>
   </main>
 
-  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
-  <script src="game.js?v=31"></script>
+  <dialog id="share" aria-labelledby="share-title"></dialog>
+
+  <script src="boardroom/scenarios.js"></script>
+  <script src="boardroom/rules.js"></script>
+  <script src="boardroom/doodles.js"></script>
+  <script src="boardroom/boardroom.js"></script>
 </body>
 </html>

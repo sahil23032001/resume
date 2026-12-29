@@ -1067,9 +1067,10 @@ document.getElementById('game-share-btn')?.addEventListener('click', async () =>
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${simGroqKey}` },
         body: JSON.stringify({
-          model: 'llama-3.1-8b-instant',
+          model: 'openai/gpt-oss-20b',
+          reasoning_effort: 'low',
           temperature: 0.4,
-          max_tokens: 180,
+          max_completion_tokens: 800,
           messages: [
             {
               role: 'system',
