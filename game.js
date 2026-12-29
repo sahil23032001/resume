@@ -1,88 +1,69 @@
-// Product War Room — Branching PM Strategy Game
+// Product War Room — POV Conference Table Meeting Game (4 Instances + Render Groq)
 (() => {
-  const PORTRAITS = {
-    MG: `<svg viewBox="0 0 96 96" fill="none"><circle cx="48" cy="48" r="42" fill="#3b82f6" fill-opacity="0.14" stroke="#60a5fa" stroke-width="2.5"/><path d="M24 44 C26 20, 70 20, 72 44" stroke="#60a5fa" stroke-width="3.5" stroke-linecap="round"/><circle cx="38" cy="45" r="3" fill="currentColor"/><circle cx="58" cy="45" r="3" fill="currentColor"/><path d="M38 58 Q48 66 58 58" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M72 22 L82 14 M78 28 L86 24" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/></svg>`,
-    AK: `<svg viewBox="0 0 96 96" fill="none"><circle cx="48" cy="48" r="42" fill="#22c55e" fill-opacity="0.14" stroke="#22c55e" stroke-width="2.5"/><rect x="30" y="38" width="14" height="11" rx="3" stroke="#22c55e" stroke-width="2.5"/><rect x="52" y="38" width="14" height="11" rx="3" stroke="#22c55e" stroke-width="2.5"/><path d="M44 43 H52" stroke="#22c55e" stroke-width="2.5"/><path d="M39 60 H57" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20 38 Q15 48 20 58 M76 38 Q81 48 76 58" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round"/></svg>`,
-    RD: `<svg viewBox="0 0 96 96" fill="none"><circle cx="48" cy="48" r="42" fill="#ec4899" fill-opacity="0.14" stroke="#ec4899" stroke-width="2.5"/><path d="M24 44 C26 20, 70 20, 72 44 C77 54, 72 64, 68 64" stroke="#ec4899" stroke-width="3.2" stroke-linecap="round"/><circle cx="38" cy="45" r="3" fill="currentColor"/><circle cx="58" cy="45" r="3" fill="currentColor"/><path d="M40 58 Q48 64 56 58" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 24 L24 30 M18 18 L26 24" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round"/></svg>`,
-    KM: `<svg viewBox="0 0 96 96" fill="none"><circle cx="48" cy="48" r="42" fill="#f59e0b" fill-opacity="0.14" stroke="#f59e0b" stroke-width="2.5"/><path d="M26 34 L36 22 L48 31 L60 22 L70 34" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="46" r="3" fill="currentColor"/><circle cx="58" cy="46" r="3" fill="currentColor"/><path d="M38 60 Q48 54 58 60" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`,
-    VC: `<svg viewBox="0 0 96 96" fill="none"><circle cx="48" cy="48" r="42" fill="#a78bfa" fill-opacity="0.14" stroke="#a78bfa" stroke-width="2.5"/><path d="M22 44 C24 20, 72 20, 74 44" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="46" r="3" fill="currentColor"/><circle cx="58" cy="46" r="3" fill="currentColor"/><path d="M39 59 Q48 56 57 59" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`,
-    MC: `<svg viewBox="0 0 96 96" fill="none"><circle cx="48" cy="48" r="42" fill="#ef4444" fill-opacity="0.14" stroke="#ef4444" stroke-width="2.5"/><path d="M26 36 Q48 20 70 36" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="46" r="3" fill="currentColor"/><circle cx="58" cy="46" r="3" fill="currentColor"/><path d="M38 60 H58" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`,
-  };
-
-  // Branching Story Graph
-  const NODES = {
-    w1: {
-      tag: 'WEEK 1 · LAUNCH EVE',
-      title: 'The Hallucinating Card Bot',
-      p1: ['Maya · VP Growth', '"Product Hunt goes live in 6 hours! Ship with a beta tag — we need signups now."', 'MG'],
-      p2: ['Arjun · Eng Lead', '"12% of LLM answers invent lounge access. Give me 3 days for a deterministic rules gate."', 'AK'],
-      choices: [
-        { t: 'Ship Pure LLM Today', s: 'Ride the Product Hunt wave', next: 'w2_viral_fire', d: { growth: +18, trust: -28, vel: +12, arr: +6 }, out: 'Signups exploded overnight, but screenshots of hallucinated ₹5,000 fees went viral on X.' },
-        { t: 'Gate with Rules + RAG', s: 'Delay 3 days for 0% hallucinations', next: 'w2_enterprise', d: { growth: +6, trust: +22, vel: -10, arr: +14 }, out: 'Launch slipped 3 days, but financial accuracy was spotless — and fintech partners noticed.' },
-        { t: 'Add Source Citations UI', s: 'Show exact bank PDFs inline', next: 'w2_funnel', d: { growth: +10, trust: +14, vel: -4, arr: +10 }, out: 'Users appreciated the transparent citations and adoption climbed steadily.' },
-      ],
-    },
-    w2_viral_fire: {
-      tag: 'WEEK 2 · BRANCH: PR CRISIS',
-      title: 'Backlash on X (Twitter)',
-      p1: ['Meera · Compliance', '"A fintech newsletter called out our wrong lounge math. Take the bot down!"', 'MC'],
-      p2: ['Maya · VP Growth', '"Don’t kill the traffic! Patch the top 10 cards and keep it live."', 'MG'],
-      choices: [
-        { t: 'Hotfix Top 10 Cards Only', s: 'Keep growth alive', next: 'w3_ops', d: { growth: +10, trust: -14, vel: +6, arr: +4 }, out: 'Traffic stayed high, though edge-case cards still misfired.' },
-        { t: 'Pause & Ship Rules Engine', s: 'Rebuild trust from scratch', next: 'w3_ops', d: { growth: -10, trust: +26, vel: -8, arr: +8 }, out: 'You owned the mistake publicly and shipped deterministic math. Trust rebounded.' },
-        { t: 'Turn Off AI, Show Table', s: 'Static comparison fallback', next: 'w3_ops', d: { growth: -6, trust: +12, vel: +10, arr: -4 }, out: 'Safe and fast, but users missed the conversational magic.' },
-      ],
-    },
-    w2_enterprise: {
-      tag: 'WEEK 2 · BRANCH: INBOUND DEAL',
-      title: '7-Step Onboarding Bottleneck',
-      p1: ['Riya · Design Lead', '"Travelers & clients drop off 58% at Step 4. Let’s collapse 7 steps into 3 guided turns."', 'RD'],
-      p2: ['Karan · Marketing', '"A rewrite takes sprints! Just add a 10% discount popup."', 'KM'],
-      choices: [
-        { t: 'Collapse 7 → 3 Guided Steps', s: 'Intent → Live Match → Confirm', next: 'w3_ops', d: { growth: +20, trust: +10, vel: -10, arr: +18 }, out: 'Conversion surged to 350+ bookings/month — textbook funnel surgery.' },
-        { t: 'Drop a 10% Coupon Popup', s: 'Quick growth hack', next: 'w3_ops', d: { growth: +10, trust: -6, vel: +10, arr: -12 }, out: 'Short-term lift, but margins bled and the broken form stayed.' },
-        { t: 'A/B Test Copy Changes', s: 'Low-effort tweak', next: 'w3_ops', d: { growth: +4, trust: +4, vel: +8, arr: +4 }, out: 'Marginal +4% lift while keeping engineering free.' },
-      ],
-    },
-    w2_funnel: {
-      tag: 'WEEK 2 · FUNNEL STANDOFF',
-      title: 'Mid-Funnel Drop-Off at Step 4',
-      p1: ['Riya · Design Lead', '"Users stall between Property List and Room Type. Let’s cut 7 steps to 3."', 'RD'],
-      p2: ['Arjun · Eng Lead', '"That requires wiring 4 backend APIs into one state machine."', 'AK'],
-      choices: [
-        { t: 'Wire All 4 APIs into 3 Steps', s: 'Clean end-to-end UX', next: 'w3_ops', d: { growth: +18, trust: +12, vel: -12, arr: +16 }, out: 'Hard engineering week, but 7→3 steps unlocked massive conversion.' },
-        { t: 'Add Progress Bar Only', s: 'Quick visual polish', next: 'w3_ops', d: { growth: +6, trust: +4, vel: +8, arr: +4 }, out: 'Slightly clearer UI, though step fatigue remained.' },
-        { t: 'Defer to Next Quarter', s: 'Protect sprint velocity', next: 'w3_ops', d: { growth: -8, trust: -4, vel: +16, arr: -6 }, out: 'Velocity stayed high, but conversion stagnated.' },
-      ],
-    },
-    w3_ops: {
-      tag: 'WEEK 3 · ENTERPRISE ESCALATION',
-      title: 'Support Tickets Spiked 25%',
-      p1: ['Vikram · Enterprise CS', '"10+ capital-markets clients are pinging us daily on MTM P&L alerts!"', 'VC'],
-      p2: ['Arjun · Eng Lead', '"If we keep firefighting tickets, Q4 infra milestones are dead."', 'AK'],
-      choices: [
-        { t: 'Self-Serve + Structured RCA', s: 'Fix root causes permanently', next: 'w4_board', d: { growth: +6, trust: +18, vel: +18, arr: +12 }, out: 'Tickets dropped 20% and Arjun’s team got their sprint back.' },
-        { t: 'Pull Eng onto Live Triage', s: 'Respond faster manually', next: 'w4_board', d: { growth: 0, trust: +6, vel: -22, arr: +4 }, out: 'Clients felt heard, but roadmap velocity tanked.' },
-        { t: 'Redesign Risk Alerts UX', s: 'Surface threshold breaches first', next: 'w4_board', d: { growth: +5, trust: +15, vel: -4, arr: +12 }, out: 'Ops response time dropped 40% across all enterprise desks.' },
-      ],
-    },
-    w4_board: {
-      tag: 'WEEK 4 · FINAL BOARD CALL',
-      title: 'High-Leverage Options Request',
-      p1: ['Maya · VP Growth', '"Power traders want naked high-leverage calls in DerivAI — engagement will 3x!"', 'MG'],
-      p2: ['Meera · Compliance', '"One gap-down and retail accounts blow up. We can’t ship undefined risk."', 'MC'],
-      choices: [
-        { t: 'Default to Risk-Defined Spreads', s: 'Cap max loss to account size', next: null, d: { growth: +8, trust: +20, vel: +6, arr: +16 }, out: 'Compliance cheered and retail traders stayed in the game.' },
-        { t: 'Unlock Naked Calls via Toggle', s: 'Max engagement · High risk', next: null, d: { growth: +20, trust: -24, vel: +8, arr: +10 }, out: 'Volume spiked, but two blown-up accounts triggered a compliance audit.' },
-        { t: 'Interactive Payoff Visualizer', s: 'Show breakeven & max loss live', next: null, d: { growth: +12, trust: +16, vel: -4, arr: +14 }, out: 'Visual payoff curves aligned both Growth and Compliance.' },
-      ],
-    },
-  };
-
-  let state = { node: 'w1', week: 1, growth: 55, trust: 55, vel: 55, arr: 55 };
-  let soundOn = true;
-  let groqKey = sessionStorage.getItem('sj-wr-groq') || '';
   const BACKEND_URL = 'https://resume-jjq6.onrender.com';
+
+  const PORTRAITS = {
+    MG: `<svg viewBox="0 0 96 96" fill="none"><circle cx="48" cy="48" r="42" fill="#3b82f6" fill-opacity="0.16" stroke="#60a5fa" stroke-width="2.5"/><path d="M24 44 C26 20, 70 20, 72 44" stroke="#60a5fa" stroke-width="3.5" stroke-linecap="round"/><circle cx="38" cy="45" r="3" fill="currentColor"/><circle cx="58" cy="45" r="3" fill="currentColor"/><path d="M38 58 Q48 66 58 58" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M72 22 L82 14 M78 28 L86 24" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+    AK: `<svg viewBox="0 0 96 96" fill="none"><circle cx="48" cy="48" r="42" fill="#22c55e" fill-opacity="0.16" stroke="#22c55e" stroke-width="2.5"/><rect x="30" y="38" width="14" height="11" rx="3" stroke="#22c55e" stroke-width="2.5"/><rect x="52" y="38" width="14" height="11" rx="3" stroke="#22c55e" stroke-width="2.5"/><path d="M44 43 H52" stroke="#22c55e" stroke-width="2.5"/><path d="M39 60 H57" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`,
+    RD: `<svg viewBox="0 0 96 96" fill="none"><circle cx="48" cy="48" r="42" fill="#ec4899" fill-opacity="0.16" stroke="#ec4899" stroke-width="2.5"/><path d="M24 44 C26 20, 70 20, 72 44 C77 54, 72 64, 68 64" stroke="#ec4899" stroke-width="3.2" stroke-linecap="round"/><circle cx="38" cy="45" r="3" fill="currentColor"/><circle cx="58" cy="45" r="3" fill="currentColor"/><path d="M40 58 Q48 64 56 58" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`,
+    MC: `<svg viewBox="0 0 96 96" fill="none"><circle cx="48" cy="48" r="42" fill="#ef4444" fill-opacity="0.16" stroke="#ef4444" stroke-width="2.5"/><path d="M26 36 Q48 20 70 36" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="46" r="3" fill="currentColor"/><circle cx="58" cy="46" r="3" fill="currentColor"/><path d="M38 60 H58" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`,
+  };
+
+  const MEETINGS = [
+    {
+      tag: 'MEETING 1 · LAUNCH EVE',
+      title: 'The Hallucinating Card Bot',
+      speakers: ['MG', 'AK'],
+      p1: ['Maya · VP Growth', '"Product Hunt is in 6 hours! Ship it now with a beta tag — nobody reads the fine print."'],
+      p2: ['Arjun · Eng Lead', '"12% of LLM answers invent lounge access. Give me 3 days for a deterministic rules gate."'],
+      choices: [
+        { t: '"Stop panicking and ship it — I’ll deal with X backlash."', s: 'Toxic push · Max speed, big trust gamble', d: { growth: +20, trust: -26, vel: +14, arr: +8 }, moods: { MG: '😈 Hyped', AK: '😡 Furious', RD: '😬 Tense', MC: '🚨 Alarmed' }, out: 'Maya cheered as PH exploded (+20 Growth), while Arjun muted Slack after users screenshotted wrong fees (-26 Trust).' },
+        { t: '"Zero hallucinations or we don’t ship. Build the rules gate."', s: 'Cold data call · Delay 3 days, protect trust', d: { growth: +6, trust: +22, vel: -10, arr: +16 }, moods: { MG: '😤 Annoyed', AK: '🤝 Respect', RD: '😌 Relieved', MC: '✅ Approved' }, out: 'Maya slammed her laptop shut, but CardIQ launched spotless — and fintech partners noticed.' },
+        { t: '"Add inline bank citations + fallback so both teams win."', s: 'Diplomatic · Transparent UI', d: { growth: +12, trust: +14, vel: -4, arr: +12 }, moods: { MG: '🙂 Fine', AK: '👍 Fair', RD: '🎨 On it', MC: '👀 Watching' }, out: 'The room cooled down. Source links calmed users while keeping launch day intact.' },
+      ],
+    },
+    {
+      tag: 'MEETING 2 · FUNNEL REVIEW',
+      title: '58% Drop-Off at Step 4 of 7',
+      speakers: ['RD', 'MG'],
+      p1: ['Riya · Design', '"Our 7-page booking flow is embarrassing. Let’s collapse it into 3 guided steps."'],
+      p2: ['Maya · VP Growth', '"A rewrite takes sprints! Just slap a 10% exit-intent coupon popup on it today."'],
+      choices: [
+        { t: '"Coupons are lazy growth. Cut 7 steps to 3 this sprint."', s: 'Savage pushback on Growth · Fix the real funnel', d: { growth: +22, trust: +10, vel: -10, arr: +20 }, moods: { MG: '😠 Salty', AK: '⚡ Coding', RD: '😍 Loved it', MC: '👍 Solid' }, out: 'Maya hated being called out, but 3-step guided booking scaled to 350+ bookings/month!' },
+        { t: '"Run the 10% coupon A/B test first, prove it with SQL."', s: 'Data-driven · Fast experiment', d: { growth: +10, trust: -4, vel: +12, arr: -10 }, moods: { MG: '😎 Winning', AK: '🤷 Easy', RD: '😒 Sighs', MC: '📉 Margin?' }, out: 'Quick lift, but discount hunters bled margin (-10 ARR) while the broken form stayed.' },
+        { t: '"Pair Riya’s 3-step flow with Arjun’s 4-API state map."', s: 'Align Design & Eng · Clean execution', d: { growth: +16, trust: +12, vel: -6, arr: +16 }, moods: { MG: '🙂 Okay', AK: '🤝 Aligned', RD: '✨ Hyped', MC: '✅ Clean' }, out: 'Design and Engineering shipped together in 5 days with zero dead-end states.' },
+      ],
+    },
+    {
+      tag: 'MEETING 3 · ESCALATION ROOM',
+      title: 'Support Tickets Spiked 25%',
+      speakers: ['AK', 'MC'],
+      p1: ['Arjun · Eng Lead', '"Enterprise desks are pinging us all day on MTM P&L alerts. My sprint is dead!"'],
+      p2: ['Meera · Risk', '"If a margin alert fires late, we lose institutional clients. Fix the root cause!"'],
+      choices: [
+        { t: '"Fix your own bugs — Eng owns uptime, not CS!"', s: 'Toxic blame-game · Sparks a war at the table', d: { growth: -6, trust: -14, vel: +14, arr: -8 }, moods: { MG: '🍿 Drama', AK: '🤬 Livid', RD: '😨 Awkward', MC: '😡 Angry' }, out: 'The room went ice cold. Arjun protected his sprint, but enterprise renewals wobbled.' },
+        { t: '"Freeze features 48h: ship self-serve + structured RCA."', s: 'Cold priority call · Cut tickets 20%', d: { growth: +6, trust: +20, vel: +18, arr: +14 }, moods: { MG: '😒 Fine', AK: '🙌 Saved', RD: '👍 Smart', MC: '🛡️ Safe' }, out: 'Tickets dropped 20% and ops response time fell 40%. Engineering got its bandwidth back.' },
+        { t: '"Redesign the Risk Alert hierarchy with Riya first."', s: 'UX-led fix · Clearer threshold alerts', d: { growth: +8, trust: +16, vel: -4, arr: +12 }, moods: { MG: '🙂 Good', AK: '👍 Works', RD: '🎨 On it', MC: '✅ Happy' }, out: 'Ops teams spotted margin breaches 40% faster across 10+ enterprise desks.' },
+      ],
+    },
+    {
+      tag: 'MEETING 4 · FINAL BOARDROOM',
+      title: 'High-Leverage Options Request',
+      speakers: ['MG', 'MC'],
+      p1: ['Maya · VP Growth', '"Traders want naked high-leverage calls in DerivAI — engagement will 3x overnight!"'],
+      p2: ['Meera · Risk', '"One market gap and retail accounts blow up. I will veto undefined risk."'],
+      choices: [
+        { t: '"Overrule Risk — give traders what they want, ship it."', s: 'Toxic power move · Huge volume, compliance war', d: { growth: +24, trust: -28, vel: +10, arr: +12 }, moods: { MG: '🤑 Thrilled', AK: '😬 Yikes', RD: '😰 Nervous', MC: '🚫 Veto!' }, out: 'Volume spiked, but two blown-up accounts triggered an urgent compliance audit.' },
+        { t: '"Cap max loss: default to risk-defined spreads only."', s: 'Disciplined FinTech call · Protect capital', d: { growth: +10, trust: +22, vel: +6, arr: +18 }, moods: { MG: '🙄 Safe', AK: '👍 Clean', RD: '😌 Calm', MC: '🏆 Respect' }, out: 'Meera backed you in front of the board, and retail traders stayed solvent.' },
+        { t: '"Ship an interactive payoff visualizer showing max loss."', s: 'Product craft · Educate before order', d: { growth: +14, trust: +16, vel: -4, arr: +16 }, moods: { MG: '😎 Cool', AK: '⚡ Built', RD: '🔥 Proud', MC: '✅ Approved' }, out: 'Both Growth and Risk signed off — traders loved seeing breakeven & max loss live.' },
+      ],
+    },
+  ];
+
+  let idx = 0;
+  let state = { growth: 55, trust: 55, vel: 55, arr: 55 };
+  let soundOn = true;
+  let busy = false;
   let audioCtx = null;
 
   function tick(freq = 560, dur = 0.03) {
@@ -133,12 +114,12 @@
     setTimeout(() => el.remove(), 2200);
   }
 
-  // Render intro cast
+  // Render all character portraits
   document.querySelectorAll('[data-char]').forEach((el) => {
     el.innerHTML = PORTRAITS[el.dataset.char] || '';
   });
 
-  // Theme & Sound & Groq
+  // Theme & Sound
   const root = document.documentElement;
   const themeBtn = document.getElementById('theme-toggle');
   function setTheme(t) {
@@ -159,25 +140,16 @@
     if (soundOn) tick(700);
   });
 
-  const groqBtn = document.getElementById('wr-groq-btn');
-  const groqBar = document.getElementById('wr-groq-bar');
-  groqBtn?.addEventListener('click', () => { if (groqBar) groqBar.hidden = !groqBar.hidden; });
-  document.getElementById('wr-groq-save')?.addEventListener('click', () => {
-    groqKey = document.getElementById('wr-groq-key')?.value.trim() || '';
-    if (groqKey) sessionStorage.setItem('sj-wr-groq', groqKey);
-    else sessionStorage.removeItem('sj-wr-groq');
-    if (groqBar) groqBar.hidden = true;
-    groqBtn?.classList.toggle('active', Boolean(groqKey));
-    toast(groqKey ? '⚡ Groq AI Mode enabled' : 'Standard branching story active');
-  });
-
   const introEl = document.getElementById('wr-intro');
   const boardEl = document.getElementById('wr-board');
   const endEl = document.getElementById('wr-end');
   const choicesEl = document.getElementById('wr-choices');
+  const customForm = document.getElementById('wr-custom-form');
   const outcomeEl = document.getElementById('wr-outcome');
 
   function clamp(n) { return Math.max(0, Math.min(100, n)); }
+  function calcValuation() { return (0.4 + (state.growth * 0.022 + state.arr * 0.028 + state.trust * 0.012)).toFixed(2); }
+  function calcScore() { return Math.round((state.growth + state.trust + state.vel + state.arr) * 2.5); }
 
   function renderMeters() {
     ['growth', 'trust', 'vel', 'arr'].forEach((k) => {
@@ -187,189 +159,176 @@
       bar.style.width = `${v}%`;
       bar.style.backgroundColor = v <= 20 ? '#ef4444' : v >= 75 ? '#22c55e' : 'var(--accent)';
     });
-    const val = (0.4 + (state.growth + state.arr) / 80).toFixed(1);
-    document.getElementById('wr-val-ticker').textContent = `Valuation: $${val}M`;
+    document.getElementById('wr-val-ticker').textContent = `Valuation: $${calcValuation()}M · Score: ${calcScore()}`;
   }
 
-  function renderNode() {
-    const n = NODES[state.node];
-    if (!n) return;
-    document.getElementById('wr-week-label').textContent = `WEEK ${state.week} OF 4`;
-    document.getElementById('wr-scene-tag').textContent = n.tag;
-    document.getElementById('wr-scene-title').textContent = n.title;
-    document.getElementById('wr-n1').textContent = n.p1[0];
-    document.getElementById('wr-q1').textContent = n.p1[1];
-    document.getElementById('wr-char-1').innerHTML = PORTRAITS[n.p1[2]] || '';
-    document.getElementById('wr-n2').textContent = n.p2[0];
-    document.getElementById('wr-q2').textContent = n.p2[1];
-    document.getElementById('wr-char-2').innerHTML = PORTRAITS[n.p2[2]] || '';
-    n.choices.forEach((c, i) => {
+  function renderMeeting() {
+    const m = MEETINGS[idx];
+    if (!m) return;
+    document.getElementById('wr-week-label').textContent = `MEETING ${idx + 1} OF 4`;
+    document.getElementById('wr-scene-tag').textContent = m.tag;
+    document.getElementById('wr-scene-title').textContent = m.title;
+    document.getElementById('wr-n1').textContent = m.p1[0];
+    document.getElementById('wr-q1').textContent = m.p1[1];
+    document.getElementById('wr-n2').textContent = m.p2[0];
+    document.getElementById('wr-q2').textContent = m.p2[1];
+    document.querySelectorAll('.seat').forEach((s) => {
+      s.classList.toggle('is-speaking', m.speakers.includes(s.dataset.seat));
+    });
+    m.choices.forEach((c, i) => {
       document.getElementById(`wr-c${i}-t`).textContent = c.t;
       document.getElementById(`wr-c${i}-s`).textContent = c.s;
     });
     choicesEl.hidden = false;
+    customForm.hidden = false;
     outcomeEl.hidden = true;
     renderMeters();
   }
 
-  // Reigns-style hover preview dots
-  document.querySelectorAll('.wr-choice').forEach((btn) => {
-    btn.addEventListener('pointerenter', () => {
-      const c = NODES[state.node]?.choices[Number(btn.dataset.pick)];
-      if (!c) return;
-      ['growth', 'trust', 'vel', 'arr'].forEach((k) => {
-        const dot = document.getElementById(`wr-p-${k}`);
-        if (dot) dot.classList.toggle('show', Math.abs(c.d[k] || 0) >= 8);
+  async function scoreWithBackend(m, decisionText) {
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/sim-score`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: m.title,
+          p1: `${m.p1[0]} says ${m.p1[1]}`,
+          p2: `${m.p2[0]} says ${m.p2[1]}`,
+          decision: decisionText,
+        }),
       });
-    });
-    btn.addEventListener('pointerleave', () => {
-      document.querySelectorAll('.wr-preview-dot').forEach((d) => d.classList.remove('show'));
-    });
-  });
-
-  let pendingNext = null;
-
-  async function pickChoice(idx) {
-    const n = NODES[state.node];
-    const c = n?.choices[idx];
-    if (!c) return;
-    document.querySelectorAll('.wr-preview-dot').forEach((d) => d.classList.remove('show'));
-
-    let delta = c.d;
-    let outText = c.out;
-
-    if (BACKEND_URL) {
-      try {
-        const res = await fetch(`${BACKEND_URL}/api/sim-score`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            title: n.title,
-            p1: `${n.p1[0]} says ${n.p1[1]}`,
-            p2: `${n.p2[0]} says ${n.p2[1]}`,
-            decision: c.t,
-          }),
-        });
-        if (res.ok) {
-          const p = await res.json();
-          delta = { growth: Number(p.growth) || 0, trust: Number(p.trust) || 0, vel: Number(p.vel) || 0, arr: Number(p.arr) || 0 };
-          outText = `⚡ ${p.log || c.out}`;
-        }
-      } catch {}
+      if (!res.ok) return null;
+      const p = await res.json();
+      return {
+        d: { growth: Number(p.growth) || 0, trust: Number(p.trust) || 0, vel: Number(p.vel) || 0, arr: Number(p.arr) || 0 },
+        out: `⚡ ${p.log || 'The room reacted to your call.'}`,
+      };
+    } catch {
+      return null;
     }
+  }
 
-    if (!outText.startsWith('⚡') && groqKey) {
-      try {
-        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${groqKey}` },
-          body: JSON.stringify({
-            model: 'llama-3.1-8b-instant',
-            temperature: 0.4,
-            max_tokens: 150,
-            messages: [
-              { role: 'system', content: 'Return ONLY JSON: {"growth":int,"trust":int,"vel":int,"arr":int,"out":"1 punchy sentence"}. Deltas -25 to +25.' },
-              { role: 'user', content: `Scenario: ${n.title}. Choice: ${c.t}.` },
-            ],
-          }),
-        });
-        if (res.ok) {
-          const data = await res.json();
-          const m = (data?.choices?.[0]?.message?.content || '').match(/\{[\s\S]*\}/);
-          if (m) {
-            const p = JSON.parse(m[0]);
-            delta = { growth: Number(p.growth) || 0, trust: Number(p.trust) || 0, vel: Number(p.vel) || 0, arr: Number(p.arr) || 0 };
-            outText = `⚡ ${p.out || c.out}`;
-          }
-        }
-      } catch {}
-    }
-
-    ['growth', 'trust', 'vel', 'arr'].forEach((k) => { state[k] = clamp(state[k] + (delta[k] || 0)); });
+  function applyOutcome(d, outText, moods) {
+    ['growth', 'trust', 'vel', 'arr'].forEach((k) => { state[k] = clamp(state[k] + (d[k] || 0)); });
     renderMeters();
     tick(640, 0.04);
+
+    if (moods) {
+      Object.entries(moods).forEach(([k, txt]) => {
+        const el = document.getElementById(`mood-${k}`);
+        if (el) el.textContent = txt;
+      });
+    }
 
     const deltasEl = document.getElementById('wr-outcome-deltas');
     deltasEl.innerHTML = '';
     [['growth', 'Growth'], ['trust', 'Trust'], ['vel', 'Velocity'], ['arr', 'ARR']].forEach(([k, lbl]) => {
-      const val = delta[k] || 0;
+      const val = d[k] || 0;
       if (!val) return;
       const sp = document.createElement('span');
       sp.className = `delta-chip ${val > 0 ? 'pos' : 'neg'}`;
       sp.textContent = `${val > 0 ? '+' : ''}${val} ${lbl}`;
       deltasEl.appendChild(sp);
     });
+
     document.getElementById('wr-outcome-text').textContent = outText;
     choicesEl.hidden = true;
+    customForm.hidden = true;
     outcomeEl.hidden = false;
-    pendingNext = c.next;
 
     const failed = ['growth', 'trust', 'vel', 'arr'].find((k) => state[k] <= 0);
     const nextBtn = document.getElementById('wr-next-btn');
     if (failed) {
       nextBtn.textContent = 'See Board Verdict →';
-      pendingNext = `__FAIL__${failed}`;
       boardEl.classList.add('is-shaking');
       setTimeout(() => boardEl.classList.remove('is-shaking'), 400);
-    } else if (!c.next) {
-      nextBtn.textContent = 'View Quarter Ending →';
-      pendingNext = '__WIN__';
+    } else if (idx >= MEETINGS.length - 1) {
+      nextBtn.textContent = 'See Final Valuation & Score →';
     } else {
-      nextBtn.textContent = `Continue to Week ${state.week + 1} →`;
+      nextBtn.textContent = `Next Meeting (${idx + 2}/4) →`;
     }
   }
 
-  document.querySelectorAll('.wr-choice').forEach((b) => b.addEventListener('click', () => pickChoice(Number(b.dataset.pick))));
+  document.querySelectorAll('.wr-choice').forEach((b) => {
+    b.addEventListener('click', () => {
+      if (busy) return;
+      const m = MEETINGS[idx];
+      const c = m?.choices[Number(b.dataset.pick)];
+      if (c) applyOutcome(c.d, c.out, c.moods);
+    });
+  });
+
+  customForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    const input = document.getElementById('wr-custom-input');
+    const txt = input?.value.trim();
+    if (!txt) return;
+    input.value = '';
+    busy = true;
+    toast('⚡ Room reacting to your comeback...');
+    const m = MEETINGS[idx];
+    const ai = await scoreWithBackend(m, txt);
+    if (ai) {
+      applyOutcome(ai.d, ai.out, { MG: '👀 Reacting', AK: '⚡ Reacting', RD: '💬 Listening', MC: '⚖️ Judging' });
+    } else {
+      const isToxic = /stupid|shut|fire|idiot|blame|toxic|mine|overrule/i.test(txt);
+      const d = isToxic ? { growth: +12, trust: -16, vel: +8, arr: +4 } : { growth: +10, trust: +12, vel: +6, arr: +10 };
+      applyOutcome(d, `You told the room: "${txt}"`, { MG: isToxic ? '😱 Shocked' : '🙂 Aligned', AK: isToxic ? '😡 Mad' : '👍 Fair', RD: '👀 Watching', MC: '⚖️ Noted' });
+    }
+    busy = false;
+  });
 
   document.getElementById('wr-next-btn')?.addEventListener('click', () => {
     tick(580);
-    if (pendingNext && pendingNext.startsWith('__FAIL__')) {
-      const k = pendingNext.replace('__FAIL__', '');
+    const failed = ['growth', 'trust', 'vel', 'arr'].find((k) => state[k] <= 0);
+    if (failed || idx >= MEETINGS.length - 1) {
       boardEl.hidden = true; endEl.hidden = false;
-      document.getElementById('wr-end-badge').textContent = 'QUARTER COLLAPSED';
-      document.getElementById('wr-end-title').textContent = `${k.toUpperCase()} hit 0%`;
-      document.getElementById('wr-end-sub').textContent = 'The board pulled the plug. Every PM trade-off has a hidden cost!';
-      tick(240, 0.08);
-      return;
-    }
-    if (pendingNext === '__WIN__') {
-      const avg = Math.round((state.growth + state.trust + state.vel + state.arr) / 4);
-      const title = avg >= 75 ? 'The Unicorn PM' : avg >= 62 ? 'Battle-Tested Builder' : 'Survived the Quarter';
-      boardEl.hidden = true; endEl.hidden = false;
-      document.getElementById('wr-end-badge').textContent = `ENDING UNLOCKED · ${avg}% HEALTH`;
-      document.getElementById('wr-end-title').textContent = title;
-      document.getElementById('wr-end-sub').textContent = 'You navigated 4 weeks of branching stakeholder crises without burning out the team.';
+      const score = calcScore();
+      const val = calcValuation();
+      document.getElementById('wr-final-val').textContent = `$${val}M`;
+      document.getElementById('wr-final-score').textContent = `${score} / 1000`;
       document.getElementById('wr-end-stats').innerHTML = `<span>📈 ${state.growth}%</span><span>🛡️ ${state.trust}%</span><span>⚡ ${state.vel}%</span><span>💰 ${state.arr}%</span>`;
-      confetti();
-      tick(780, 0.08);
+      if (failed) {
+        document.getElementById('wr-end-badge').textContent = 'FIRED BY THE BOARD';
+        document.getElementById('wr-end-title').textContent = `${failed.toUpperCase()} hit 0%`;
+        document.getElementById('wr-end-sub').textContent = 'You pushed too hard and lost the room. Try another approach!';
+        tick(240, 0.08);
+      } else {
+        const title = score >= 760 ? 'The Unicorn PM' : score >= 620 ? 'Ruthless Shipper' : 'Survived the Room';
+        document.getElementById('wr-end-badge').textContent = 'QUARTER COMPLETE';
+        document.getElementById('wr-end-title').textContent = title;
+        document.getElementById('wr-end-sub').textContent = `You closed 4 intense meetings at $${val}M valuation and ${score} PM Score.`;
+        confetti();
+        tick(780, 0.08);
+      }
       return;
     }
-    state.node = pendingNext;
-    state.week += 1;
-    renderNode();
+    idx += 1;
+    renderMeeting();
   });
 
   function startRun() {
-    state = { node: 'w1', week: 1, growth: 55, trust: 55, vel: 55, arr: 55 };
+    idx = 0;
+    state = { growth: 55, trust: 55, vel: 55, arr: 55 };
     introEl.hidden = true; endEl.hidden = true; boardEl.hidden = false;
     tick(660);
-    renderNode();
+    renderMeeting();
   }
 
   document.getElementById('wr-start-btn')?.addEventListener('click', startRun);
   document.getElementById('wr-restart-btn')?.addEventListener('click', startRun);
   document.getElementById('wr-replay-btn')?.addEventListener('click', startRun);
   document.getElementById('wr-share-btn')?.addEventListener('click', async () => {
-    const avg = Math.round((state.growth + state.trust + state.vel + state.arr) / 4);
-    const txt = `Product War Room: ${avg}% Health (📈${state.growth}% · 🛡️${state.trust}% · ⚡${state.vel}% · 💰${state.arr}%)\nPlay at https://sahiljain23.netlify.app/game.html`;
+    const txt = `Product War Room: $${calcValuation()}M Valuation · ${calcScore()}/1000 PM Score\nPlay at https://sahiljain23.netlify.app/game.html`;
     try { await navigator.clipboard.writeText(txt); } catch {}
-    toast('Copied War Room Ending!');
+    toast('Copied Valuation & PM Score!');
   });
 
   document.addEventListener('keydown', (e) => {
     if (boardEl.hidden || document.activeElement?.tagName === 'INPUT') return;
     if (!choicesEl.hidden && (e.key === '1' || e.key === '2' || e.key === '3')) {
-      pickChoice(Number(e.key) - 1);
+      document.querySelector(`.wr-choice[data-pick="${Number(e.key) - 1}"]`)?.click();
     } else if (!outcomeEl.hidden && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
       document.getElementById('wr-next-btn')?.click();
