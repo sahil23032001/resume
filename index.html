@@ -14,7 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=18" />
+  <link rel="stylesheet" href="styles.css?v=19" />
 </head>
 <body>
   <div class="ambient-mesh" aria-hidden="true"></div>
@@ -198,7 +198,15 @@
                 Balance <strong>Growth</strong>, <strong>Trust</strong>, <strong>Velocity</strong>, and <strong>ARR</strong> across 4 weeks of real product crises. If any meter hits 0%, you're out.
               </p>
             </div>
-            <button type="button" class="btn btn-secondary wf-run-btn" id="sim-reset-btn">↻ Restart Quarter</button>
+            <div class="workflow-controls">
+              <button type="button" class="chat-groq-btn" id="sim-groq-toggle" title="Enable Groq LLM dynamic scoring & custom PM answers">⚡ Groq Story</button>
+              <button type="button" class="btn btn-secondary wf-run-btn" id="sim-reset-btn">↻ Restart Quarter</button>
+            </div>
+          </div>
+
+          <div class="chat-groq-bar sim-groq-bar" id="sim-groq-bar" hidden>
+            <input id="sim-groq-key" type="password" placeholder="Paste Groq key (gsk_...) for live LLM scoring & custom answers" autocomplete="off" />
+            <button type="button" id="sim-groq-save">Enable</button>
           </div>
 
           <!-- 4 Live Product Meters -->
@@ -221,15 +229,30 @@
             </div>
           </div>
 
-          <!-- Incoming Event Card -->
+          <!-- Incoming People Conflict & Decision Board -->
           <div class="sim-stage" id="sim-stage">
             <div class="sim-event">
-              <span class="mono-label" id="sim-sender">@ENG-LEAD · PAGERDUTY</span>
+              <span class="mono-label" id="sim-sender">WEEK 1 · STAKEHOLDER CONFLICT</span>
               <h4 id="sim-title">AI Card Bot Hallucinating Lounge Rules</h4>
-              <p id="sim-body">
-                "12% of LLM replies invent airport lounge access. Marketing wants to launch on Product Hunt tomorrow morning. What's the call?"
-              </p>
+              <div class="conflict-thread" id="sim-conflict">
+                <div class="conflict-msg left">
+                  <span class="c-avatar">MG</span>
+                  <div>
+                    <strong id="sim-p1-name">Maya · VP Growth</strong>
+                    <p id="sim-p1-quote">"Product Hunt launch is tomorrow! Ship now with a beta tag — we need top-of-funnel momentum."</p>
+                  </div>
+                </div>
+                <div class="conflict-msg right">
+                  <span class="c-avatar alt">AK</span>
+                  <div>
+                    <strong id="sim-p2-name">Arjun · Eng Lead</strong>
+                    <p id="sim-p2-quote">"12% of LLM replies invent lounge access. Give me 3 days for a deterministic rules gate."</p>
+                  </div>
+                </div>
+              </div>
             </div>
+
+            <div class="sim-delta-strip" id="sim-delta-strip" hidden></div>
 
             <div class="sim-choices" id="sim-choices">
               <button type="button" class="sim-choice" data-sim-pick="0">
@@ -248,6 +271,11 @@
                 <small id="sim-c2-hint">Transparent UI · Moderate effort</small>
               </button>
             </div>
+
+            <form class="sim-custom-form" id="sim-custom-form">
+              <input id="sim-custom-input" type="text" placeholder="Or type your own custom PM call (Groq scores it live)..." autocomplete="off" />
+              <button type="submit">Make Call →</button>
+            </form>
           </div>
 
           <!-- Quarter Verdict -->
@@ -585,6 +613,6 @@
     </form>
   </aside>
 
-  <script src="script.js?v=18"></script>
+  <script src="script.js?v=19"></script>
 </body>
 </html>
