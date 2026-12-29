@@ -51,8 +51,8 @@ const visitor = (req) => String(req.headers['x-forwarded-for'] || req.socket.rem
 /* ---------- Groq ---------- */
 async function callGroq(messages, o = {}) {
   const model = o.model || FAST_MODEL;
-  const body = { model, messages, temperature: o.temperature ?? 0.4, max_completion_tokens: (o.maxTokens || 200) + 600 };
-  if (/gpt-oss/.test(model)) { body.reasoning_effort = 'low'; body.include_reasoning = false; }
+  const body = { model, messages, temperature: o.temperature ?? 0.4, max_completion_tokens: (o.maxTokens || 200) + (o.effort ? 1400 : 600) };
+  if (/gpt-oss/.test(model)) { body.reasoning_effort = o.effort || 'low'; body.include_reasoning = false; }
   if (o.json) body.response_format = { type: 'json_object' };
   const res = await fetch(GROQ_URL, {
     method: 'POST',
@@ -60,6 +60,7 @@ async function callGroq(messages, o = {}) {
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(o.timeout || 12000),
   });
+  if (res.status === 429) throw new HttpError(429, 'The AI is catching its breath. Try again in a minute.');
   if (!res.ok) { console.error(`Groq ${res.status} for ${model}:`, (await res.text()).slice(0, 300)); throw new HttpError(502, 'The model did not answer'); }
   const data = await res.json();
   return data?.choices?.[0]?.message?.content?.trim() || '';
@@ -93,6 +94,14 @@ const STYLES = {
   cricket: 'A cricket team run by product managers during the last over of a final. Every ball needs a meeting.',
   village: 'A royal court in an invented kingdom, where the king wants an app and the courtiers are the product team.',
 };
+const ASKS = {
+  sick: 'one day of sick leave. He is terrified of everyone else catching it, and of illness touching his chair.',
+  wfh: 'working from home. He would do anything to cut the electricity, tea and biscuit bill, and he loves lists with ticks.',
+  compoff: 'a day off in return for a Sunday worked. He cannot bear to owe anybody anything.',
+  goa: 'five days off for a Goa trip. He cannot stand a non-refundable ticket going to waste.',
+  six: 'leaving at 6 pm. He is afraid of his wife, and of the light bill.',
+  raise: 'a raise. He fears losing a client, and the cost of hiring a replacement.',
+};
 const TROUBLE = ['a feature nobody asked for that the boss already announced', 'a number that looks wonderful and means nothing', 'a promise made by someone who has since gone on holiday', 'a customer who is right but unbearable', 'something that works perfectly for the wrong people', 'a cost nobody can explain', 'a rival who copied the worst part', 'an AI that is confidently wrong', 'a deadline that turns out to be someone\'s birthday', 'a tiny change that upset everybody', 'an award for a product that does not exist yet', 'a very small button with very large consequences'];
 const any = (a) => a[Math.floor(Math.random() * a.length)];
 
@@ -124,6 +133,30 @@ What people told the player privately: ${list(b.heard, 5, 120).join(' / ') || 'n
     return { lines, nudges };
   },
 
+  // Ask Lalaji: he answers one plea. The browser's rules count the signatures.
+  async '/api/lalaji'(b) {
+    if (!Object.hasOwn(ASKS, b.ask)) throw new HttpError(400, 'Unknown request');
+    const said = text(b.said, 240); if (!said) throw new HttpError(400, 'Nothing was said');
+    const p = parseJson(await callGroq([
+      { role: 'system', content: `You play Lalaji, the founder of a family company and a hilariously toxic boss. An employee is standing in front of him asking for something.
+His voice: short, calm, deadly serious sentences. Total self-belief. He counts biscuits, tube lights and tea. He turns every request into a story about himself, an old expense or the furniture. He is never angry, only wounded. At most one word like "beta" or "arre" now and then. Never write in broken English.
+Lines that show the standard. Do not reuse them:
+- "My body asks for things also. I tell it no."
+- "The shift ends. The love does not end."
+- "You are not a phone. And if you were, I would say you are at forty percent."
+- "Sixty sick leaves? Stay there. Do not breathe towards the building."
+Reply to exactly what was said, picking up one detail from it. Be surprising. Under 28 words. Do not finally approve or reject: he is still thinking. Mock his behaviour as a boss, never a community, caste, religion, region, body or accent. No insults about the employee's looks, family or illness.
+Then judge what was said. "good": it gives a number, a saving, a real plan, cover for the work, or touches his weak spot. "bad": rude, lazy, or a slogan he can turn around. "weak": anything else. Do not be generous. When it is good he gives in a little, unwillingly.
+His weak spot here: ${ASKS[b.ask]}
+Also write three things the employee could say next, under 14 words each, first person, all different from what was already said: one sensible with a detail, one cheeky, one funny terrible idea.
+${SAFE}
+Return only JSON: {"reply":"","move":"good|weak|bad","options":["","",""]}` },
+      { role: 'user', content: `So far:\n${list(b.history, 8, 260).join('\n')}\n<player>${said}</player>` },
+    ], { json: true, maxTokens: 320, temperature: 0.95, timeout: 9500 }));
+    const reply = text(p.reply, 230); if (!reply) throw new HttpError(502, 'He is thinking');
+    return { reply, move: ['good', 'weak', 'bad'].includes(p.move) ? p.move : 'weak', options: list(p.options, 3, 110).sort(() => Math.random() - 0.5) };
+  },
+
   // Two sentences of coaching after the meeting. The score is already decided.
   async '/api/debrief'(b) {
     const raw = await callGroq([
@@ -147,6 +180,14 @@ What happened next: ${text(b.after, 240)}` },
       { role: 'system', content: `You are a brilliant comedy writer. You write one meeting for a boardroom game about product decisions. ${VOICES}
 The world: ${style}
 The world is absurd, but the decision inside it is real: a sharp product manager could learn something true. Be specific and surprising. Use odd exact details, not general ones. Every person has their own voice. Never explain a joke. Avoid stock jokes about coffee, synergy and Mondays.
+This is the standard to reach. Notice the exact objects, the calm voices and the turn at the end of each line:
+- "Neha built half the product. She got ten out of ten and six laddus."
+- "It told a lady with a broken fridge to manifest coldness."
+- "He asked me for the AI password. I said there is no AI password. He has reported me."
+- "We should buy more servers. Buy all of the servers."
+- A private truth: "Three of my best people have a dentist on Tuesday. Same dentist. Same time. It is an interview."
+- What happened after: "He printed your email, framed it, and now shows it to new joiners as a warning."
+Do not reuse these jokes. Write full, funny sentences, never clipped notes such as "Paperwork overload".
 Write in plain, dry, funny English. Short sentences. No jargon, no emoji. ${SAFE} If the dilemma is not something a meeting could discuss, write about a team arguing over what to name the meeting room.
 Design it like this:
 - "popular" is the easy answer most people like at first. It goes wrong.
@@ -156,7 +197,7 @@ Design it like this:
 - Each private truth is something that person would only admit if asked. Together they point to "best". One of them is the key.
 - "twist" is a surprise halfway through: something walks across the table. visitor must be one of cat, robot, pigeon, ghost, cake, boss. It must fit this story and make things worse in a funny way.
 - Evidence 1 to 3 supports "best". Evidence 4 is a distraction that sounds impressive and proves nothing.
-Lengths: title under 6 words. invite under 18 words. board under 4 words. opening lines under 18 words. say under 30 words. note under 10 words. option labels under 13 words. after under 28 words. evidence text under 26 words. react under 16 words. stat_number like "3 days" or "40%", stat_label under 7 words.
+Lengths: title under 6 words. invite 12 to 18 words. board under 4 words. opening lines 9 to 18 words. say 16 to 30 words. note under 10 words. option labels under 13 words. after 16 to 28 words, telling what happened six weeks later. evidence text 12 to 26 words. react 7 to 16 words. react_who varies between people. stat_number is a result of that option, like "3 days" or "40%", stat_label under 7 words.
 Return only JSON with exactly these keys:
 {"title":"","invite":"","board":"","opening":[{"who":"maya","text":"","act":"${ACTS.join('|')}"} x6, using at least four people],
 "truths":{"maya":{"say":"","note":""},"arjun":{},"kabir":{},"riya":{},"meera":{}},
@@ -165,7 +206,7 @@ Return only JSON with exactly these keys:
 "twist":{"visitor":"cat","board":"under 4 words","text":"what walks in and does, under 20 words","who":"riya","say":"a dry reaction, under 14 words"},
 "key":{"who":"arjun","with":"what went well because the player had asked this person","without":"what went wrong because nobody asked them"}}` },
       { role: 'user', content: `${dilemma.length > 14 ? `Build the story around this problem:\n<dilemma>${dilemma}</dilemma>` : `Build the story around ${any(TROUBLE)}.`}${avoid.length ? `\nMake it nothing like these earlier titles: ${avoid.join('; ')}.` : ''}` },
-    ], { model: WRITER_MODEL, json: true, maxTokens: 3000, temperature: 1, timeout: 36000 });
+    ], { model: WRITER_MODEL, json: true, maxTokens: 3400, temperature: 1, timeout: 36000, effort: 'medium' });
     return { draft: parseJson(raw) };
   },
 
