@@ -823,3 +823,161 @@ document.getElementById('game-share-btn')?.addEventListener('click', async () =>
     showToast('Copied Multi-Hat Score!');
   });
 })();
+
+// 4-Week PM Simulator ("Survive the Quarter")
+(() => {
+  const SCENARIOS = [
+    {
+      sender: '@ENG-LEAD · PAGERDUTY',
+      title: 'AI Card Bot Hallucinating Lounge Rules',
+      body: '"12% of LLM replies invent airport lounge access. Marketing wants to launch on Product Hunt tomorrow morning. What’s the call?"',
+      choices: [
+        { title: 'Ship with Beta Disclaimer', hint: 'Fast launch · Risk user trust', delta: { growth: +15, trust: -25, vel: +10, arr: +5 }, log: 'Product Hunt spiked signups (+15% Growth), but users roasted hallucinated fees (-25% Trust).' },
+        { title: 'Gate with Deterministic Rules', hint: 'Delay 3 days · Zero hallucinations', delta: { growth: +5, trust: +22, vel: -10, arr: +12 }, log: 'Took a 3-day hit (-10% Velocity), but CardIQ shipped with 0% hallucinated math (+22% Trust).' },
+        { title: 'Show Source Citations + Fallback', hint: 'Transparent UI · Moderate effort', delta: { growth: +8, trust: +12, vel: -5, arr: +8 }, log: 'Source links calmed users (+12% Trust) while keeping launch momentum.' },
+      ],
+    },
+    {
+      sender: '@GROWTH-OPS · SLACK',
+      title: 'Travelers Dropping Off at Step 4 of 7',
+      body: '"Analytics shows 58% abandonment on our Maharashtra Tourism booking form between Property List and Room Type."',
+      choices: [
+        { title: 'Collapse Flow from 7 → 3 Steps', hint: 'Guided Intent → Match → Confirm', delta: { growth: +20, trust: +8, vel: -12, arr: +18 }, log: 'Massive win: 3-step guided booking scaled to 350+ bookings/month (+20% Growth, +18% ARR).' },
+        { title: 'Add Exit-Intent 10% Coupon', hint: 'Quick patch · Hurts margin', delta: { growth: +10, trust: -5, vel: +12, arr: -10 }, log: 'Short-term lift, but margin bled (-10% ARR) and form friction stayed.' },
+        { title: 'Run 2-Week User Interviews', hint: 'Deep research · Slow fix', delta: { growth: -8, trust: +10, vel: -15, arr: -5 }, log: 'Great insights (+10% Trust), but 2 weeks of drop-off cost conversion (-8% Growth).' },
+      ],
+    },
+    {
+      sender: '@ENTERPRISE-CS · ESCALATION',
+      title: 'Support Tickets Spiked 25% Post-Onboarding',
+      body: '"10+ capital-markets clients are pinging support daily for MTM P&L and margin alert issues. Engineering is underwater."',
+      choices: [
+        { title: 'Self-Serve Paths + Structured RCA', hint: 'Fix root causes · Reclaim eng time', delta: { growth: +6, trust: +18, vel: +18, arr: +12 }, log: 'Root-cause fixes cut tickets by 20% and freed up engineering (+18% Velocity, +18% Trust).' },
+        { title: 'Ask Eng to Hotfix Tickets Live', hint: 'Band-aid · Burnout risk', delta: { growth: 0, trust: +5, vel: -22, arr: +4 }, log: 'Clients felt heard, but roadmap stalled (-22% Velocity).' },
+        { title: 'Redesign Risk Alerts UX First', hint: 'Cleaner visibility · Medium build', delta: { growth: +4, trust: +14, vel: -6, arr: +10 }, log: 'Operational response time dropped 40% (+14% Trust, +10% ARR).' },
+      ],
+    },
+    {
+      sender: '@CEO · BOARD PREP',
+      title: 'Retail Traders Requesting High-Leverage Calls',
+      body: '"Power users want DerivAI to output naked high-leverage options for bigger upside. Compliance is nervous."',
+      choices: [
+        { title: 'Default to Risk-Defined Spreads', hint: 'Cap max loss to account size', delta: { growth: +8, trust: +20, vel: +5, arr: +14 }, log: 'Compliance loved it and retail traders stayed solvent (+20% Trust, +14% ARR).' },
+        { title: 'Unlock Naked Calls behind Toggle', hint: 'High engagement · Blow-up risk', delta: { growth: +18, trust: -22, vel: +8, arr: +10 }, log: 'Volume surged (+18% Growth), but 2 accounts blew up (-22% Trust).' },
+        { title: 'Add Interactive Payoff Visualizer', hint: 'Show breakeven & max loss clearly', delta: { growth: +10, trust: +15, vel: -5, arr: +12 }, log: 'Visual payoff curves boosted trader confidence (+15% Trust, +12% ARR).' },
+      ],
+    },
+  ];
+
+  let week = 0;
+  let metrics = { growth: 55, trust: 55, vel: 55, arr: 55 };
+  let history = [];
+
+  const stage = document.getElementById('sim-stage');
+  const verdict = document.getElementById('sim-verdict');
+  const hud = document.getElementById('sim-hud');
+  const logEl = document.getElementById('sim-log');
+  if (!stage || !verdict) return;
+
+  function clamp(n) { return Math.max(0, Math.min(100, n)); }
+
+  function renderMeters() {
+    const map = [
+      ['m-growth-val', 'm-growth-bar', metrics.growth],
+      ['m-trust-val', 'm-trust-bar', metrics.trust],
+      ['m-vel-val', 'm-vel-bar', metrics.vel],
+      ['m-arr-val', 'm-arr-bar', metrics.arr],
+    ];
+    map.forEach(([vId, bId, val]) => {
+      const v = document.getElementById(vId);
+      const b = document.getElementById(bId);
+      if (v) v.textContent = `${val}%`;
+      if (b) {
+        b.style.width = `${val}%`;
+        b.style.backgroundColor = val <= 20 ? '#ef4444' : val >= 75 ? '#22c55e' : 'var(--accent)';
+      }
+    });
+  }
+
+  function renderWeek() {
+    const sc = SCENARIOS[week];
+    if (!sc) return;
+    if (hud) hud.textContent = `WEEK ${week + 1} / 4 · INCOMING SLACK`;
+    document.getElementById('sim-sender').textContent = sc.sender;
+    document.getElementById('sim-title').textContent = sc.title;
+    document.getElementById('sim-body').textContent = sc.body;
+    sc.choices.forEach((c, i) => {
+      document.getElementById(`sim-c${i}-title`).textContent = c.title;
+      document.getElementById(`sim-c${i}-hint`).textContent = c.hint;
+    });
+    renderMeters();
+  }
+
+  function endQuarter(failedMetric) {
+    stage.hidden = true;
+    verdict.hidden = false;
+    const avg = Math.round((metrics.growth + metrics.trust + metrics.vel + metrics.arr) / 4);
+    if (failedMetric) {
+      if (hud) hud.textContent = `GAME OVER · ${failedMetric.toUpperCase()} HIT 0%`;
+      document.getElementById('sim-rank').textContent = 'QUARTER FAILED';
+      document.getElementById('sim-verdict-title').textContent = `${failedMetric} collapsed at Week ${week + 1}`;
+      document.getElementById('sim-verdict-sub').textContent = 'Balancing speed, trust, and revenue is the hardest part of PM. Try another strategy!';
+      playTick(240, 0.08);
+    } else {
+      const rank = avg >= 75 ? 'PRINCIPAL PM' : avg >= 60 ? 'SENIOR BUILDER' : 'SURVIVED THE QUARTER';
+      if (hud) hud.textContent = `QUARTER COMPLETE · AVG ${avg}%`;
+      document.getElementById('sim-rank').textContent = rank;
+      document.getElementById('sim-verdict-title').textContent = `${rank} — ${avg}% Product Health`;
+      document.getElementById('sim-verdict-sub').textContent = `Growth ${metrics.growth}% · Trust ${metrics.trust}% · Velocity ${metrics.vel}% · ARR ${metrics.arr}%`;
+      playTick(780, 0.08);
+    }
+  }
+
+  document.querySelectorAll('[data-sim-pick]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.simPick);
+      const sc = SCENARIOS[week];
+      const pick = sc?.choices[idx];
+      if (!pick) return;
+
+      metrics.growth = clamp(metrics.growth + pick.delta.growth);
+      metrics.trust = clamp(metrics.trust + pick.delta.trust);
+      metrics.vel = clamp(metrics.vel + pick.delta.vel);
+      metrics.arr = clamp(metrics.arr + pick.delta.arr);
+      history.push(idx);
+      renderMeters();
+      if (logEl) logEl.textContent = pick.log;
+      playTick(620, 0.04);
+
+      const zero = Object.entries(metrics).find(([, v]) => v <= 0);
+      if (zero) { endQuarter(zero[0]); return; }
+
+      week += 1;
+      if (week >= SCENARIOS.length) endQuarter(null);
+      else renderWeek();
+    });
+  });
+
+  function resetSim() {
+    week = 0;
+    metrics = { growth: 55, trust: 55, vel: 55, arr: 55 };
+    history = [];
+    stage.hidden = false;
+    verdict.hidden = true;
+    if (logEl) logEl.textContent = 'Week 1 — Make your call to see how the product metrics react.';
+    playTick(600);
+    renderWeek();
+  }
+
+  document.getElementById('sim-reset-btn')?.addEventListener('click', resetSim);
+  document.getElementById('sim-again-btn')?.addEventListener('click', resetSim);
+  document.getElementById('sim-share-btn')?.addEventListener('click', async () => {
+    const avg = Math.round((metrics.growth + metrics.trust + metrics.vel + metrics.arr) / 4);
+    const txt = `PM Simulator Quarter: ${avg}% Health (📈${metrics.growth}% · 🛡️${metrics.trust}% · ⚡${metrics.vel}% · 💰${metrics.arr}%)\nPlay at https://sahiljain23.netlify.app/#pm-game`;
+    try { await navigator.clipboard.writeText(txt); } catch {}
+    playTick(760);
+    showToast('Copied Quarter Report!');
+  });
+
+  renderWeek();
+})();
