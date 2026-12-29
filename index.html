@@ -14,7 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=16" />
 </head>
 <body>
   <div class="ambient-mesh" aria-hidden="true"></div>
@@ -184,52 +184,31 @@
           </div>
         </article>
 
-        <!-- Bento 0B: Viral Playable Mini-Game (PM Sprint: Ship or Kill) -->
+        <!-- Bento 0B: Experimental 60fps Canvas Arcade Game -->
         <article class="spotlight-card bento-wide game-card" id="pm-game">
           <div class="workflow-top">
             <div>
               <div class="card-head">
-                <span class="tag-pill live"><span class="live-dot"></span>Mini-Game · 4 Rounds</span>
-                <span class="mono-label" id="game-hud">ROUND 1/4 · SCORE 0</span>
+                <span class="tag-pill live"><span class="live-dot"></span>Experimental Arcade · 60fps Canvas</span>
+                <span class="mono-label" id="arcade-hud">20s · CONVERTED 0 · FRICTION KILLED 0</span>
               </div>
-              <h3 class="bento-title">PM Sprint: Make the Call</h3>
-              <p class="bento-desc" id="game-prompt">
-                Your AI credit card bot hallucinates 12% of lounge rules. Engineering wants 3 days to add a deterministic rules filter.
+              <h3 class="bento-title">Kill the Friction: 20s Funnel Arcade</h3>
+              <p class="bento-desc">
+                Move your PM Shield (mouse, touch, or ← → keys). <strong>Catch Users (blue)</strong> to convert them and <strong>smash Friction Bugs (red)</strong> before they hit your funnel.
               </p>
             </div>
-            <div class="game-progress" id="game-dots" aria-label="Round progress">
-              <span class="g-dot current"></span>
-              <span class="g-dot"></span>
-              <span class="g-dot"></span>
-              <span class="g-dot"></span>
+            <div class="workflow-controls">
+              <button type="button" class="btn btn-primary wf-run-btn" id="arcade-start-btn">▶ Start 20s Sprint</button>
+              <button type="button" class="btn btn-secondary wf-run-btn" id="arcade-share-btn" hidden>Copy Score</button>
             </div>
           </div>
 
-          <div class="game-choices" id="game-choices">
-            <button type="button" class="game-choice" data-pick="0">
-              <strong id="choice-a-title">Gate with Deterministic Rules</strong>
-              <span id="choice-a-sub">Delay 3 days · 0% hallucinated math</span>
-            </button>
-            <button type="button" class="game-choice" data-pick="1">
-              <strong id="choice-b-title">Ship Pure LLM Today</strong>
-              <span id="choice-b-sub">Zero delay · Add a small disclaimer</span>
-            </button>
-          </div>
-
-          <div class="game-result" id="game-result" hidden>
-            <div class="game-verdict">
-              <span class="mono-label" id="game-archetype">ARCHETYPE</span>
-              <h4 id="game-verdict-title">4/4 — Principal Product Sense</h4>
-              <p id="game-verdict-sub">You think just like Sahil: deterministic guardrails, ruthless funnel cuts, and root-cause fixes.</p>
+          <div class="arcade-wrap">
+            <canvas id="arcade-canvas" width="960" height="260" aria-label="Kill the Friction playable arcade game"></canvas>
+            <div class="arcade-overlay" id="arcade-overlay">
+              <strong id="arcade-overlay-title">Ready to defend the funnel?</strong>
+              <span id="arcade-overlay-sub">Catch blue users · Block red friction bugs · 20 seconds</span>
             </div>
-            <div class="game-end-actions">
-              <button type="button" class="btn btn-primary" id="game-share-btn">Copy Wordle Score</button>
-              <button type="button" class="btn btn-secondary" id="game-retry-btn">Play Again ↻</button>
-            </div>
-          </div>
-
-          <div class="wf-log" id="game-feedback" aria-live="polite">
-            Pick the call you'd make as PM — see how your product sense compares.
           </div>
         </article>
 
@@ -549,6 +528,6 @@
     </form>
   </aside>
 
-  <script src="script.js?v=15"></script>
+  <script src="script.js?v=16"></script>
 </body>
 </html>
