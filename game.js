@@ -58,8 +58,57 @@
         { t: '"Ship an interactive payoff visualizer showing max loss."', s: 'Product craft · Educate before order', d: { growth: +14, trust: +16, vel: -4, arr: +16 }, moods: { MG: '😎 Cool', AK: '⚡ Built', RD: '🔥 Proud', MC: '✅ Approved' }, out: 'Both Growth and Risk signed off — traders loved seeing breakeven & max loss live.' },
       ],
     },
+    {
+      tag: 'MEETING 5 · PRICING WAR',
+      title: 'Sales Promised an Unbuilt Feature',
+      speakers: ['MG', 'AK'],
+      p1: ['Maya · VP Growth', '"I closed a ₹40L enterprise deal — I just told them custom SSO ships by Friday!"'],
+      p2: ['Arjun · Eng Lead', '"SSO isn’t even scoped! If we drop everything, our core release slips a month."'],
+      choices: [
+        { t: '"You broke process, Maya — tell the client it’s next month."', s: 'Toxic accountability · Protect engineering', d: { growth: -8, trust: +12, vel: +18, arr: -10 }, moods: { MG: '🤬 Furious', AK: '🙌 Respect', RD: '😬 Awkward', MC: '👍 Clean' }, out: 'Arjun cheered as sprint velocity jumped, though Maya’s enterprise deal stalled.' },
+        { t: '"Ship a 48h OAuth workaround so we keep the ₹40L deal."', s: 'Pragmatic MVP · Minimal eng debt', d: { growth: +14, trust: +8, vel: -8, arr: +22 }, moods: { MG: '🤑 Saved!', AK: '😮‍💨 Manageable', RD: '👍 Fair', MC: '✅ Compliant' }, out: 'You bridged the gap with a clean OAuth scope and banked the ₹40L ARR!' },
+        { t: '"Lock a written scope-freeze rule with Leadership first."', s: 'Process fix · Prevent repeat chaos', d: { growth: +4, trust: +14, vel: +10, arr: +6 }, moods: { MG: '😒 Fine', AK: '🛡️ Protected', RD: '😌 Calm', MC: '📋 Logged' }, out: 'No more surprise promises, though the client asked for a 2-week discount.' },
+      ],
+    },
+    {
+      tag: 'MEETING 6 · 9:15 AM OUTAGE',
+      title: 'Market Open Latency Spiked to 4.2s',
+      speakers: ['AK', 'MC'],
+      p1: ['Arjun · Eng Lead', '"NSE market-open traffic is 4x normal. Redis cache is choking at 4.2s!"'],
+      p2: ['Meera · Risk', '"If MTM P&L lags 4 seconds, brokers will file SLA penalties today."'],
+      choices: [
+        { t: '"Cut non-essential widgets live — keep P&L under 200ms!"', s: 'Ruthless triage · Protect core trading', d: { growth: +4, trust: +20, vel: +12, arr: +14 }, moods: { MG: '😬 Tight', AK: '⚡ Executing', RD: '👍 Smart', MC: '🏆 Saved' }, out: 'Core P&L snapped back to 140ms within 12 minutes — zero SLA penalties.' },
+        { t: '"Spin up 10x cloud instances and eat the AWS bill."', s: 'Throw money at it · Fast patch', d: { growth: +8, trust: +10, vel: +6, arr: -14 }, moods: { MG: '😎 Up', AK: '💸 Pricey', RD: '🤷 Works', MC: '✅ Safe' }, out: 'Latency dropped, but CFO flagged the cloud spike (-14 ARR).' },
+        { t: '"Show a sleek skeleton loader so users don’t notice."', s: 'Cosmetic UX patch · Risky', d: { growth: -6, trust: -18, vel: +10, arr: -6 }, moods: { MG: '😠 Losing', AK: '🤦 Really?', RD: '😰 Bad call', MC: '🚨 Breach!' }, out: 'Traders aren’t fooled by spinners when quotes freeze — trust tanked.' },
+      ],
+    },
+    {
+      tag: 'MEETING 7 · COMPETITOR CLONE',
+      title: 'Rival Copied Your Flagship UI Overnight',
+      speakers: ['RD', 'MG'],
+      p1: ['Riya · Design', '"They literally pixel-cloned our AUM dashboard and launched it on LinkedIn!"'],
+      p2: ['Maya · VP Growth', '"Let’s call them out publicly and slash prices 30% to bleed them!"'],
+      choices: [
+        { t: '"Ignore the noise — ship our AI workflow moat 2x faster."', s: 'Product obsession · Out-execute them', d: { growth: +14, trust: +16, vel: +14, arr: +14 }, moods: { MG: '🔥 Focused', AK: '⚡ Shipping', RD: '🎨 Proud', MC: '👍 Wise' }, out: 'Your next release made their clone look 6 months behind.' },
+        { t: '"Post a savage teardown thread exposing their clone."', s: 'Toxic PR war · Viral attention', d: { growth: +20, trust: -10, vel: 0, arr: +4 }, moods: { MG: '😈 Viral!', AK: '🍿 Watching', RD: '😬 Drama', MC: '⚠️ Risky' }, out: 'LinkedIn loved the drama (+20 Growth), though enterprise buyers found it petty.' },
+        { t: '"Slash pricing 30% for 60 days to lock in renewals."', s: 'Price war · Hurts unit economics', d: { growth: +12, trust: +4, vel: +4, arr: -16 }, moods: { MG: '📈 Signups', AK: '🤷 Fine', RD: '😒 Meh', MC: '📉 Margin!' }, out: 'Renewals held, but ARR per seat took a painful hit.' },
+      ],
+    },
+    {
+      tag: 'MEETING 8 · AI BUDGET CRUNCH',
+      title: 'LLM API Bill Doubled This Month',
+      speakers: ['MC', 'AK'],
+      p1: ['Meera · Risk', '"Our LLM token spend is eating 40% of gross margin. Cut it now!"'],
+      p2: ['Arjun · Eng Lead', '"We can cache top queries + route simple intents to deterministic rules."'],
+      choices: [
+        { t: '"Hybrid Rules + Semantic Cache: cut LLM calls by 70%."', s: 'Smart AI architecture · Best of both', d: { growth: +8, trust: +16, vel: +6, arr: +22 }, moods: { MG: '😎 Fast!', AK: '🧠 Genius', RD: '👍 Smooth', MC: '💰 Saved!' }, out: 'Latency got 3x faster AND gross margin jumped back (+22 ARR)!' },
+        { t: '"Put a strict 5-message daily paywall on all users."', s: 'Blunt monetization · Hurts activation', d: { growth: -16, trust: -8, vel: +10, arr: +12 }, moods: { MG: '😡 Churn!', AK: '😐 Easy', RD: '😞 Sad', MC: '💵 Fine' }, out: 'Token spend dropped, but new user activation fell off a cliff (-16 Growth).' },
+        { t: '"Downgrade everything to the tiniest model blindly."', s: 'Cheap & fast · Quality drops', d: { growth: -4, trust: -16, vel: +12, arr: +10 }, moods: { MG: '😒 Bad UX', AK: '😬 Buggy', RD: '😞 Yikes', MC: '⚠️ Quality!' }, out: 'Answers got noticeably dumber and support tickets crept back up.' },
+      ],
+    },
   ];
 
+  let activeRun = [];
   let idx = 0;
   let state = { growth: 55, trust: 55, vel: 55, arr: 55 };
   let runLog = [];
@@ -164,7 +213,7 @@
   }
 
   function renderMeeting() {
-    const m = MEETINGS[idx];
+    const m = activeRun[idx];
     if (!m) return;
     document.getElementById('wr-week-label').textContent = `MEETING ${idx + 1} OF 4`;
     document.getElementById('wr-scene-tag').textContent = m.tag;
@@ -260,7 +309,7 @@
       nextBtn.textContent = 'See Board Verdict →';
       boardEl.classList.add('is-shaking');
       setTimeout(() => boardEl.classList.remove('is-shaking'), 400);
-    } else if (idx >= MEETINGS.length - 1) {
+    } else if (idx >= activeRun.length - 1) {
       nextBtn.textContent = 'See Final Valuation & Score →';
     } else {
       nextBtn.textContent = `Next Meeting (${idx + 2}/4) →`;
@@ -270,7 +319,7 @@
   document.querySelectorAll('.wr-choice').forEach((b) => {
     b.addEventListener('click', () => {
       if (busy) return;
-      const m = MEETINGS[idx];
+      const m = activeRun[idx];
       const c = m?.choices[Number(b.dataset.pick)];
       if (c) {
         runLog.push(`M${idx + 1} (${m.title}): ${c.t}`);
@@ -288,7 +337,7 @@
     input.value = '';
     busy = true;
     toast('⚡ Room reacting to your comeback...');
-    const m = MEETINGS[idx];
+    const m = activeRun[idx];
     runLog.push(`M${idx + 1} (${m.title}): "${txt}"`);
     const ai = await scoreWithBackend(m, txt);
     if (ai) {
@@ -331,7 +380,7 @@
   document.getElementById('wr-next-btn')?.addEventListener('click', () => {
     tick(580);
     const failed = ['growth', 'trust', 'vel', 'arr'].find((k) => state[k] <= 0);
-    if (failed || idx >= MEETINGS.length - 1) {
+    if (failed || idx >= activeRun.length - 1) {
       boardEl.hidden = true; endEl.hidden = false;
       const score = calcScore();
       const val = calcValuation();
@@ -358,10 +407,60 @@
     renderMeeting();
   });
 
+  // Generate a brand-new AI Challenge mid-run via Groq
+  document.getElementById('wr-ai-challenge-btn')?.addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    toast('⚡ Groq inventing a new boardroom crisis...');
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          query: 'Generate 1 brand-new realistic PM meeting conflict as ONLY valid JSON: {"title":"short title","p1":["Maya · VP Growth","short quote"],"p2":["Arjun · Eng Lead","short quote"],"c0":["toxic quote","short hint"],"c1":["data quote","short hint"],"c2":["align quote","short hint"]}. No markdown.',
+          context: 'Context: A B2B FinTech & AI startup with Maya (Growth), Arjun (Eng), Riya (Design), Meera (Risk).',
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const match = (data?.reply || '').match(/\{[\s\S]*\}/);
+        if (match) {
+          const g = JSON.parse(match[0]);
+          activeRun[idx] = {
+            tag: `MEETING ${idx + 1} · ⚡ AI GENERATED`,
+            title: g.title || 'Unexpected Boardroom Crisis',
+            speakers: ['MG', 'AK'],
+            p1: Array.isArray(g.p1) ? g.p1 : ['Maya · VP Growth', '"We need to move faster on this!"'],
+            p2: Array.isArray(g.p2) ? g.p2 : ['Arjun · Eng Lead', '"We cannot compromise system stability."'],
+            choices: [
+              { t: g.c0?.[0] || '"Ship it anyway, I take the heat."', s: g.c0?.[1] || 'Toxic push', d: { growth: +16, trust: -18, vel: +10, arr: +8 }, moods: { MG: '😈 Hyped', AK: '😡 Mad', RD: '😬 Tense', MC: '⚠️ Risk' }, out: 'Your aggressive call rattled Engineering but sparked fast momentum.' },
+              { t: g.c1?.[0] || '"Show me the data before we touch code."', s: g.c1?.[1] || 'Cold data', d: { growth: +6, trust: +16, vel: +6, arr: +12 }, moods: { MG: '😒 Fine', AK: '🤝 Respect', RD: '👍 Clear', MC: '✅ Safe' }, out: 'Data ended the argument cleanly and protected the roadmap.' },
+              { t: g.c2?.[0] || '"Let’s cut scope and ship a clean v1."', s: g.c2?.[1] || 'Align room', d: { growth: +12, trust: +12, vel: +4, arr: +14 }, moods: { MG: '🙂 Good', AK: '👍 Fair', RD: '🎨 On it', MC: '✅ Happy' }, out: 'The whole table aligned around a sharp v1 scope.' },
+            ],
+          };
+          renderMeeting();
+          tick(720);
+          busy = false;
+          return;
+        }
+      }
+    } catch {}
+    // Instant fallback: swap to a fresh unseen story from the 8-meeting pool
+    const unused = MEETINGS.filter((m) => !activeRun.includes(m));
+    if (unused.length) {
+      activeRun[idx] = unused[Math.floor(Math.random() * unused.length)];
+      renderMeeting();
+      toast('Loaded a fresh meeting from the pool!');
+    }
+    busy = false;
+  });
+
   function startRun() {
     idx = 0;
     state = { growth: 55, trust: 55, vel: 55, arr: 55 };
     runLog = [];
+    // Shuffle 8-story pool and pick 4 fresh meetings each run
+    activeRun = [...MEETINGS].sort(() => Math.random() - 0.5).slice(0, 4);
     const defaultMoods = { MG: '😤 Ready', AK: '🙄 Skeptical', RD: '🎨 Focused', MC: '⚖️ Watching' };
     Object.entries(defaultMoods).forEach(([k, txt]) => {
       const el = document.getElementById(`mood-${k}`);
