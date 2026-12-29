@@ -60,18 +60,21 @@
   $('sound').onclick = () => { soundOn = !soundOn; $('sound').textContent = soundOn ? 'Sound on' : 'Sound off'; $('sound').setAttribute('aria-pressed', soundOn); };
 
   /* ---------- stage ---------- */
+  let mode = 'home', tab = 'ask';
   const stage = new Stage($('stage'), { onSound: sound }); stage.calm = calm;
   const talk = $('transcript');
   function resize() {
     const W = document.documentElement.clientWidth, tall = W < 700, w = tall ? 760 : 1200, hh = tall ? 780 : 640;
-    const max = tall ? innerHeight * 0.56 : Math.max(330, innerHeight * 0.6), ch = Math.min(max, (W * hh) / w);
+    // The room takes what's left after the controls, so a meeting fits on one screen.
+    const playing = mode !== 'home' && mode !== 'end', room = innerHeight - 48 - (W < 640 ? (mode === 'choose' ? 440 : 352) : W < 900 ? 330 : 356);
+    const max = playing ? Math.max(W < 640 ? (mode === 'choose' ? 150 : 210) : 230, room) : mode === 'end' ? Math.max(170, innerHeight * (W < 900 ? 0.26 : 0.34)) : Math.max(210, innerHeight * (tall ? 0.38 : W < 900 ? 0.34 : 0.4)), ch = Math.min(max, (W * hh) / w);
     $('stage').style.width = W + 'px'; $('stage').style.height = ch + 'px';
     if (stage.L.w !== w || stage.L.h !== hh) stage.layout(w, hh); else stage.fit();
   }
   addEventListener('resize', resize); resize();
   let last = 0;
   function frame(t) { const dt = (t - last) / 1000; last = t; if (!window.BOARDROOM_MANUAL) { stage.tick(dt > 0 ? dt : 0.016); stage.draw(); } requestAnimationFrame(frame); }
-  stage.onLine = (who, text) => { if (mode === 'home') return; const p = h('p', null, h('b', { style: { '--c': who === 'you' ? '#c9b8ff' : CAST[who].color } }, who === 'you' ? 'You' : CAST[who].name), ' ', text); talk.append(p); while (talk.children.length > 4) talk.firstChild.remove(); };
+  stage.onLine = (who, text) => { if (mode === 'home') return; const p = h('p', null, h('b', { style: { '--c': who === 'you' ? '#c9b8ff' : CAST[who].color } }, who === 'you' ? 'You' : CAST[who].name), ' ', text); talk.append(p); while (talk.children.length > 3) talk.firstChild.remove(); };
   const point = (e) => { const r = $('stage').getBoundingClientRect(); return stage.personAt((e.clientX - r.left) / stage.cssk - stage.pad, (e.clientY - r.top) / stage.cssk); };
   $('stage').addEventListener('click', (e) => { if (stage.skip()) return; if (mode === 'moves') { const id = point(e); if (id && !meeting.asked.includes(id) && R.canAfford(meeting, 'ask')) doAsk(id); } });
   $('stage').addEventListener('pointermove', (e) => { const id = mode === 'moves' ? point(e) : null; stage.hover = id && !meeting.asked.includes(id) && R.canAfford(meeting, 'ask') ? id : null; $('stage').style.cursor = stage.hover || stage.bubble ? 'pointer' : 'default'; });
@@ -94,9 +97,9 @@
   }
 
   /* ---------- running a scene ---------- */
-  let mode = 'home', scenario = null, meeting = null, outcome = null, run = 0;
+  let scenario = null, meeting = null, outcome = null, run = 0;
   const panel = $('panel');
-  function show(...kids) { const chat = mode === 'opening' || mode === 'busy'; talk.className = chat ? 'talk' : 'sr'; panel.replaceChildren(...kids); }
+  function show(...kids) { const chat = mode === 'opening' || mode === 'busy'; talk.className = chat ? 'talk' : 'sr'; document.body.classList.toggle('playing', mode !== 'home' && mode !== 'end'); panel.replaceChildren(...kids); panel.scrollTop = 0; resize(); }
   const focus = (sel) => { const e = panel.querySelector(sel); if (e) { e.tabIndex = -1; e.focus({ preventScroll: true }); } };
   function scene(fn) { const id = ++run; stage.reset(); fn(() => id === run).catch((e) => { if (e.message !== 'cancelled') { console.error(e); } }); }
   const toTop = () => scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
@@ -116,15 +119,15 @@
         h('button', { class: 'go', on: { click: () => start(next) } }, played ? 'Next meeting' : 'Take the empty chair')),
       h('h2', { class: 'sub' }, played ? `Your calendar: ${played} of ${SCENARIOS.length} survived` : 'Or pick your problem'),
       h('ul', { class: 'invites' }, SCENARIOS.map((s) => { const d = save.done[s.id]; return h('li', null, h('button', { class: 'invite', on: { click: () => start(s) } }, h('strong', null, s.title), h('span', null, s.invite), d && h('em', null, `Last time: ${d.type}`))); })),
-      h('form', { class: 'own', on: { submit: async (e) => {
+      h('details', { class: 'mess' }, h('summary', null, 'Or bring your own mess'), h('form', { class: 'own', on: { submit: async (e) => {
         e.preventDefault(); const dilemma = area.value.trim(); if (dilemma.length < 15) { status.textContent = 'Add a little more, so the room has something to argue about.'; return; }
         if (!live) { status.textContent = PREVIEW ? 'This needs the live AI, which only runs on Sahil\'s site. The six meetings above work here.' : 'The AI that writes new meetings isn\'t awake yet. Try again in a minute, or pick a meeting above.'; return; }
         own.disabled = true; status.textContent = 'Sending the invites. This takes about ten seconds.'; const at = run;
         let s = null; for (let i = 0; i < 2 && !s; i++) { try { s = R.fromDraft((await post('/api/meeting', { dilemma }, 32000)).draft); } catch (err) { if (err.status === 429 || err.status === 400) { status.textContent = err.message; own.disabled = false; return; } } }
         own.disabled = false; if (at !== run) return; if (s) start(s); else status.textContent = 'The room couldn\'t agree on an agenda. Try wording it differently.';
       } } },
-        h('div', null, h('h2', { class: 'sub' }, 'Bring your own mess'), h('p', null, 'Describe a real decision you\'re stuck on. The AI turns it into a meeting you can play. Leave out names and secrets.')),
-        h('div', null, h('div', { class: 'write' }, area, own), status)));
+        h('div', null, h('p', null, 'Describe a real decision you\'re stuck on. The AI turns it into a meeting you can play. Leave out names and secrets.')),
+        h('div', null, h('div', { class: 'write' }, area, own), status))));
     scene(async (ok) => {
       stage.showClock = false; stage.writeBoard('Read the room'); stage.player.here = false;
       await walkIn(['meera', 'riya', 'arjun', 'maya', 'kabir'], 380);
@@ -134,7 +137,7 @@
 
   /* ---------- a meeting ---------- */
   function start(s) {
-    scenario = s; meeting = R.newMeeting(s, s.own ? null : save.memory); outcome = null; mode = 'opening'; toTop(); talk.replaceChildren();
+    scenario = s; meeting = R.newMeeting(s, s.own ? null : save.memory); outcome = null; mode = 'opening'; toTop(); tab = 'ask'; talk.replaceChildren();
     const skip = h('button', { class: 'go' }, 'Skip to my turn');
     show(h('div', { class: 'wait' }, h('div', null, h('h2', null, s.title), h('p', null, s.invite)), skip));
     scene(async (ok) => {
@@ -155,13 +158,16 @@
     const canAsk = R.canAfford(meeting, 'ask'), canShow = R.canAfford(meeting, 'show');
     const area = h('textarea', { id: 'speech', maxlength: 400, 'aria-label': 'What you say', placeholder: 'What if we' });
     const speakBtn = h('button', { class: 'go', type: 'submit', disabled: !canShow }, 'Say it');
-    show(h('div', { class: 'moves' },
-      h('div', null, h('h2', null, 'Ask someone, privately'), h('p', null, '5 minutes each. They\'ll tell you what they won\'t say out loud.'),
+    const vote_ = () => h('button', { class: 'go vote', on: { click: choose } }, 'Call the vote');
+    const box = h('div', { class: 'moves', 'data-tab': tab });
+    const tabs = h('div', { class: 'tabs' }, [['ask', 'Ask'], ['show', 'Show'], ['say', 'Say']].map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(k === tab), on: { click: (e) => { tab = box.dataset.tab = k; tabs.querySelectorAll('[aria-pressed]').forEach((b) => b.setAttribute('aria-pressed', b === e.currentTarget)); } } }, t)), vote_());
+    box.append(tabs,
+      h('div', { class: 'ask' }, h('h2', null, 'Ask someone, privately'), h('p', null, '5 minutes each'),
         h('div', { class: 'stack' }, ORDER.map((id) => { const done = meeting.asked.includes(id); return h('button', { class: `person ${done ? 'done' : canAsk ? '' : 'broke'}`, style: { '--c': CAST[id].color }, disabled: done || !canAsk, on: { click: () => doAsk(id) } }, h('b', null, `${CAST[id].name}, ${CAST[id].role}`), h('small', null, done ? scenario.truths[id].note : `Wants ${CAST[id].wants}`)); }))),
-      h('div', null, h('h2', null, 'Put something on the table'), h('p', null, '10 minutes each. Not all of it helps you.'),
-        h('div', { class: 'stack' }, scenario.evidence.map((e) => { const done = meeting.shown.includes(e.id); return h('button', { class: `proof ${done ? 'done' : canShow ? '' : 'broke'}`, disabled: done || !canShow, on: { click: () => doShow(e) } }, h('b', null, e.title), done && h('small', null, e.text)); }))),
-      h('form', { class: 'speak', on: { submit: (ev) => { ev.preventDefault(); const t = area.value.trim(); if (t && canShow) doSpeak(t); } } }, h('div', null, h('h2', null, 'Say it in your own words'), h('p', null, '10 minutes. Name a worry and what you\'d do about it.')), area, speakBtn),
-      h('div', { class: 'call' }, h('p', null, `${meeting.minutes} minutes left. You can call the vote whenever you're ready.`), h('button', { class: 'go', on: { click: choose } }, 'Call the vote'))));
+      h('div', { class: 'show' }, h('h2', null, 'Put something on the table'), h('p', null, '10 minutes each. Not all of it helps you.'),
+        h('div', { class: 'stack' }, scenario.evidence.map((e) => { const done = meeting.shown.includes(e.id); return h('button', { class: `proof ${done ? 'done' : canShow ? '' : 'broke'}`, disabled: done || !canShow, on: { click: () => doShow(e) } }, h('b', null, e.title), done && h('small', { title: e.text }, e.text)); }))),
+      h('form', { class: 'speak', on: { submit: (ev) => { ev.preventDefault(); const t = area.value.trim(); if (t && canShow) doSpeak(t); } } }, h('div', null, h('h2', null, 'Say it in your own words'), h('p', null, '10 minutes. Name a worry and your fix.')), area, h('div', { class: 'row' }, speakBtn, vote_())));
+    show(box);
   }
   const busy = (title, text) => { mode = 'busy'; stage.hover = null; show(h('div', { class: 'wait' }, h('div', null, h('h2', null, title), h('p', null, text)), h('button', { class: 'plain', on: { click: () => stage.skip() } }, 'Next line'))); if (innerWidth < 640) toTop(); };
   function play(fn) { const id = ++run; fn(() => id === run).catch((e) => { if (e.message !== 'cancelled') console.error(e); }); }
@@ -242,7 +248,7 @@
         h('p', null, r.happened.after), best && h('p', null, r.knewKey ? s.key.with : s.key.without),
         h('div', { class: 'coach' }, h('b', null, 'For next time'), coach)),
       h('div', null, h('div', { class: 'bars' }, Object.entries(r.skills).map(([k, v]) => h('div', null, h('span', null, names[k]), h('span', null, `${v} of 100`), h('i', { style: { '--v': v + '%' } })))),
-        r.missed.length ? [h('h3', null, 'What nobody told you'), h('ul', { class: 'missed' }, r.missed.map((p) => h('li', null, h('b', null, `${CAST[p].name}: `), s.truths[p].say)))] : h('h3', null, 'You asked all five. Nobody ever asks all five.')),
+        r.missed.length ? h('details', { class: 'missed' }, h('summary', null, `What ${r.missed.length === 1 ? 'one person' : r.missed.length + ' people'} never told you`), h('ul', null, r.missed.map((p) => h('li', null, h('b', null, `${CAST[p].name}: `), s.truths[p].say)))) : h('h3', null, 'You asked all five. Nobody ever asks all five.')),
       h('div', { class: 'row' }, h('button', { class: 'go', on: { click: () => share(r) } }, 'Share your result'), h('button', { class: 'plain', on: { click: () => start(next) } }, `Next: ${next.title}`), h('button', { class: 'plain', on: { click: () => start(s) } }, 'Try this one again'), h('button', { class: 'plain', on: { click: home } }, 'All meetings'))));
     focus('.title');
     if (live) post('/api/debrief', { title: s.title, choice: r.option.label, vote: `${r.yes} to ${5 - r.yes}`, asked: meeting.asked, missed: r.missed, shown: meeting.shown.map((id) => s.evidence.find((e) => e.id === id).title), spoken: meeting.spoken, after: r.happened.after }, 10000).then((d) => { if (d.text && coach.isConnected) coach.textContent = d.text; }).catch(() => {});
