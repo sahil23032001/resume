@@ -601,3 +601,201 @@ document.getElementById('game-share-btn')?.addEventListener('click', async () =>
   playTick(760);
   showToast('Copied Wordle-style PM score!');
 });
+
+// Experimental 60fps HTML5 Canvas Game: "Kill the Friction"
+(() => {
+  const canvas = document.getElementById('arcade-canvas');
+  const ctx = canvas?.getContext('2d');
+  const hud = document.getElementById('arcade-hud');
+  const startBtn = document.getElementById('arcade-start-btn');
+  const shareBtn = document.getElementById('arcade-share-btn');
+  const overlay = document.getElementById('arcade-overlay');
+  const ovTitle = document.getElementById('arcade-overlay-title');
+  const ovSub = document.getElementById('arcade-overlay-sub');
+  if (!canvas || !ctx) return;
+
+  let running = false;
+  let rafId = null;
+  let timeLeft = 20;
+  let converted = 0;
+  let killed = 0;
+  let paddleX = 480;
+  const paddleW = 124;
+  let items = [];
+  let particles = [];
+  let lastSpawn = 0;
+  let timerInt = null;
+
+  const FRICTION_LABELS = ['7-Step Form', 'Hallucination', 'Slow API', 'Support Ticket', 'Drop-off'];
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width > 0) {
+      canvas.width = Math.round(rect.width);
+      canvas.height = 240;
+      paddleX = Math.min(Math.max(paddleX, paddleW / 2), canvas.width - paddleW / 2);
+    }
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function spawnBurst(x, y, color, label) {
+    for (let i = 0; i < 8; i++) {
+      const ang = (Math.PI * 2 * i) / 8;
+      particles.push({ x, y, vx: Math.cos(ang) * 2.4, vy: Math.sin(ang) * 2.4, life: 1, color, label: i === 0 ? label : '' });
+    }
+  }
+
+  function updateHud() {
+    if (hud) hud.textContent = `${timeLeft}s · CONVERTED ${converted} · FRICTION KILLED ${killed}`;
+  }
+
+  function endGame() {
+    running = false;
+    clearInterval(timerInt);
+    cancelAnimationFrame(rafId);
+    if (startBtn) startBtn.textContent = '↻ Play Again';
+    if (shareBtn) shareBtn.hidden = false;
+    if (overlay && ovTitle && ovSub) {
+      ovTitle.textContent = `Sprint Complete: ${converted} Users · ${killed} Friction Killed`;
+      ovSub.textContent = 'Click Copy Score to share your funnel defense run';
+      overlay.hidden = false;
+    }
+    playTick(760, 0.08);
+  }
+
+  function loop(ts) {
+    if (!running) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Subtle grid
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < canvas.width; x += 40) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+    }
+
+    if (ts - lastSpawn > 360) {
+      lastSpawn = ts;
+      const isUser = Math.random() > 0.45;
+      items.push({
+        x: 24 + Math.random() * (canvas.width - 48),
+        y: -14,
+        vy: 2.2 + Math.random() * 1.9,
+        isUser,
+        label: isUser ? 'User' : FRICTION_LABELS[Math.floor(Math.random() * FRICTION_LABELS.length)],
+      });
+    }
+
+    const py = canvas.height - 22;
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      it.y += it.vy;
+
+      // Draw item
+      ctx.beginPath();
+      if (it.isUser) {
+        ctx.arc(it.x, it.y, 8, 0, Math.PI * 2);
+        ctx.fillStyle = '#60a5fa';
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(it.x - 8, it.y - 8, 16, 16);
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#fca5a5';
+        ctx.fillText(it.label, it.x + 12, it.y + 3);
+      }
+
+      // Collision with PM Shield
+      if (it.y >= py - 10 && it.y <= py + 12 && Math.abs(it.x - paddleX) <= paddleW / 2 + 10) {
+        if (it.isUser) {
+          converted += 1;
+          spawnBurst(it.x, py, '#60a5fa', '+User');
+          playTick(720, 0.03);
+        } else {
+          killed += 1;
+          spawnBurst(it.x, py, '#22c55e', 'Killed!');
+          playTick(480, 0.03);
+        }
+        updateHud();
+        items.splice(i, 1);
+        continue;
+      }
+
+      if (it.y > canvas.height + 16) {
+        items.splice(i, 1);
+      }
+    }
+
+    // Particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= 0.04;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      ctx.globalAlpha = p.life;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x, p.y, 4, 4);
+      if (p.label) {
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.fillText(p.label, p.x + 6, p.y - 4);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Draw PM Shield Paddle
+    ctx.fillStyle = '#60a5fa';
+    ctx.beginPath();
+    ctx.roundRect(paddleX - paddleW / 2, py, paddleW, 10, 5);
+    ctx.fill();
+    ctx.font = '600 10px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#e4e4e7';
+    ctx.textAlign = 'center';
+    ctx.fillText('PM SHIELD', paddleX, py - 5);
+    ctx.textAlign = 'left';
+
+    rafId = requestAnimationFrame(loop);
+  }
+
+  canvas.addEventListener('pointermove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    paddleX = Math.min(Math.max(e.clientX - rect.left, paddleW / 2), canvas.width - paddleW / 2);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!running) return;
+    if (e.key === 'ArrowLeft') paddleX = Math.max(paddleW / 2, paddleX - 36);
+    if (e.key === 'ArrowRight') paddleX = Math.min(canvas.width - paddleW / 2, paddleX + 36);
+  });
+
+  startBtn?.addEventListener('click', () => {
+    resizeCanvas();
+    running = true;
+    timeLeft = 20;
+    converted = 0;
+    killed = 0;
+    items = [];
+    particles = [];
+    if (overlay) overlay.hidden = true;
+    if (shareBtn) shareBtn.hidden = true;
+    startBtn.textContent = 'Running...';
+    updateHud();
+    playTick(660, 0.05);
+
+    clearInterval(timerInt);
+    timerInt = setInterval(() => {
+      timeLeft -= 1;
+      updateHud();
+      if (timeLeft <= 0) endGame();
+    }, 1000);
+    rafId = requestAnimationFrame(loop);
+  });
+
+  shareBtn?.addEventListener('click', async () => {
+    const txt = `Kill the Friction (20s PM Arcade): ${converted} Users Converted · ${killed} Friction Killed!\nPlay at https://sahiljain23.netlify.app/#pm-game`;
+    try { await navigator.clipboard.writeText(txt); } catch {}
+    playTick(760);
+    showToast('Copied Arcade Score!');
+  });
+})();
