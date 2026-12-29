@@ -114,6 +114,15 @@ const LALAJI_TURNS = [
   ...turn('a new laptop', 'Mine takes nine minutes to start. I lose three hours a month.', { reply: 'Nine minutes? I am paying you to look at a circle? Who else is looking at circles? Make me a list.', move: 'good', options: ['Six of us. Eighteen hours of circles a month.', 'I have started bringing a book.', 'Buy me the gold one. For your image.'] }),
   ...turn('a later start', 'Come on, everybody is late these days.', { reply: 'Everybody? Write down their names. You have just done more damage than the traffic.', move: 'bad', options: ['I stay till seven, so starting at ten costs you nothing.', 'Can the sun also start at ten?', 'I was never here. This is a dream.'] }),
 ];
+const LALAJI = 'Lalaji is the founder of a family company and a hilariously toxic boss. He speaks in short, calm, deadly serious sentences with total self-belief. He is never angry, only wounded. He takes one word somebody used, misunderstands it with great confidence, and follows that logic to a place nobody expected. The last few words are the joke. No poetry, no metaphors. Mock his behaviour as a boss, never a community, caste, religion, region, body or accent.';
+const SITUATIONS = ['a birthday celebrated with one samosa for forty people', 'a mandatory team-building trip to his farm, where the team must build a wall', 'an employee whose phone was off for one hour on Sunday', 'the office AC, which only he may touch', 'a resignation letter he refuses to believe', 'a performance review done during a haircut', 'a new rule about how long people spend in the washroom', 'a Diwali bonus in the form of a calendar', 'an exit interview he turns into a job offer with less money', 'a lunch break that lasted thirty-one minutes', 'the office wifi password, which he will not reveal', 'a client call taken from a hospital bed', 'a motivational speech at 9 pm on a Friday', 'an employee asking for a chair with a back', 'a probation period in its fourth year', 'a new dress code based on his own shirt', 'salary arriving late because of the stars', 'an anonymous feedback box he opened himself'];
+const EPISODE = { title: 'Leaving at 6 pm', board: 'HALF DAY?', scene: [['riya', 'It is five fifty-nine. Do not pick up the bag. He listens for the zip.', 'point'], ['arjun', 'I left at six once. He clapped. Slowly. For four minutes.', 'facepalm'], ['lalaji', 'I heard a zip.', 'stand'], ['maya', 'It was my pencil case, sir!', 'stand'], ['lalaji', 'You are standing up. Are you ill, or are you taking a half day?', 'point']].map(([who, text, act]) => ({ who, text, act })), answers: { good: { say: 'Aunty called. She asked when you are coming home.', reply: 'She called you? Pack your bag. Pack mine. Walk fast. Do not look back.', later: 'He was home by seven. Aunty was so surprised that she asked him for ID.' }, weak: { say: 'It is getting dark.', reply: 'That is why we bought tube lights. In 1998. They are still very good.', later: 'You left at nine. He gave you a torch, and entered it as a bonus.' }, bad: { say: 'I have a life outside the office.', reply: 'Outside? Since when? Kabir, did we approve this?', later: 'Your life outside is now on the agenda. It is item four. It has an owner and it is not you.' } } };
+const one = (scene, said, answer) => [{ role: 'user', content: `Scene: ${scene}\n<player>${said}</player>` }, { role: 'assistant', content: JSON.stringify(answer) }];
+const ONE_LINERS = [
+  ...one('Sick leave. lalaji: The thermometer can go home. You. What do you want to say?', 'I sneezed on your chair this morning.', { grade: 'good', reply: 'My chair? Go home. Take the chair with you. Take the carpet also.', later: 'You rested for three days. The chair is still at your house. He visits it.' }),
+  ...one('Leaving early. lalaji: Are you ill, or are you taking a half day?', 'I have a life outside the office.', { grade: 'bad', reply: 'Outside? Since when? Kabir, did we approve this?', later: 'Your life outside is now on the agenda. It is item four. It has an owner and it is not you.' }),
+  ...one('Work from home. lalaji: I built this office. Why should anyone work outside it?', 'I just work better at home.', { grade: 'weak', reply: 'Better? So all this time you have been giving me the other one?', later: 'You were asked to bring the better work to the office. There is a form. It asks for the address of the better work.' }),
+];
 const EXAMPLE = { title: 'Ten out of ten, zero percent', invite: 'It is appraisal day. Your best engineer got full marks, and a box of laddus instead of a raise.', board: 'Raise = laddu?',
   opening: [['kabir', 'Lalaji has approved the raises. This year they are round, yellow and made of besan.', 'sip'], ['arjun', 'Neha built half the product. She got ten out of ten and six laddus.', 'slam'], ['maya', 'Give her a title! Senior Vice President. It costs nothing. We have nine already.', 'stand'], ['meera', 'The office boy reports to three of them.', 'facepalm'], ['riya', 'She has stopped decorating her desk. That is how it starts.', 'point'], ['kabir', 'He says money makes people greedy. He said it from the new car.', 'shrug']].map(([who, text, act]) => ({ who, text, act })),
   truths: { maya: { say: 'Neha runs the demo for our three biggest clients. If she leaves, I am holding a clicker and praying.', note: 'Neha is why three clients stay.' }, arjun: { say: 'She has an offer. She told me she would stay for half of that and one free weekend.', note: 'She would stay for half the offer.' }, kabir: { say: 'Lalaji will never sign a raise. But he signs "client insurance" without reading it. He loves insurance.', note: 'He pays for insurance, not raises.' }, riya: { say: 'I asked what she wants. She said: one Sunday when my phone does not say Lalaji.', note: 'She wants her Sundays back.' }, meera: { say: 'We spent 14 lakh replacing the last two who left. It is filed under miscellaneous.', note: 'Replacing two people cost 14 lakh.' } },
@@ -170,6 +179,40 @@ Return only JSON: {"reply":"","move":"good|weak|bad","options":["","",""]}` },
     ], { json: true, maxTokens: 320, temperature: 0.9, timeout: 9500 }));
     const reply = text(p.reply, 230); if (!reply) throw new HttpError(502, 'He is thinking');
     return { reply, move: ['good', 'weak', 'bad'].includes(p.move) ? p.move : 'weak', options: list(p.options, 3, 110).map((x) => x.replace(/\s*\([^)]*\)\s*$/, '')).filter(Boolean).sort(() => Math.random() - 0.5) };
+  },
+
+  // One answer decides the ending of a short scene.
+  async '/api/oneline'(b) {
+    const said = text(b.said, 240); if (!said) throw new HttpError(400, 'Nothing was said');
+    const p = parseJson(await callWriter([
+      { role: 'system', content: `${LALAJI} The employee has watched a scene and now gets one single answer. Decide the ending.
+"grade": "good" if the answer gives him a saving, a number, a clever way to keep his pride, or something he is afraid of. "bad" if it is rude, a slogan he can turn around, or a direct attack. Otherwise "weak". Be fair to wit: a truly funny and clever answer is good.
+"reply": what Lalaji says back. Under 30 words. It must pick up a word the employee used.
+"later": what happened six weeks later, told calmly in two short sentences under 30 words, with one exact odd detail. It must follow from the answer. Refer to the employee as "you".
+${SAFE}
+Return only JSON: {"grade":"good|weak|bad","reply":"","later":""}` },
+      ...ONE_LINERS,
+      { role: 'user', content: `Scene: ${text(b.title, 60)}\n${list(b.scene, 8, 200).join('\n')}\n<player>${said}</player>` },
+    ], { json: true, maxTokens: 300, temperature: 0.9, timeout: 11000 }));
+    const reply = text(p.reply, 240), later = text(p.later, 240); if (!reply || !later) throw new HttpError(502, 'He is thinking');
+    return { grade: ['good', 'weak', 'bad'].includes(p.grade) ? p.grade : 'weak', reply, later };
+  },
+
+  // A brand new short scene with three possible answers.
+  async '/api/episode'(b) {
+    const raw = await callWriter([
+      { role: 'system', content: `You are a brilliant comedy writer. You write one short scene for a game about a toxic boss. ${VOICES}
+${LALAJI} He enters in the second half and ends the scene with a question to the player, who is an ordinary employee.
+The staff are frightened, dry and very observant. The situation is one that office workers in India will recognise at once. Every line is something a person says aloud, under 20 words, calm and literal, with the surprise at the end. Use exact, odd details.
+Three answers, each under 12 words, in the employee's own voice: "good" is clever and touches what he fears or loves, "weak" is what most people would say, "bad" sounds brave and goes wrong. Do not make the good one obvious.
+Each has "reply" (Lalaji, under 25 words) and "later" (six weeks later, two calm sentences, under 28 words, addressed to "you").
+${SAFE}
+Return only JSON like the example.` },
+      { role: 'user', content: 'Write one about leaving at 6 pm.' },
+      { role: 'assistant', content: JSON.stringify(EPISODE) },
+      { role: 'user', content: `Write one about ${any(SITUATIONS)}. Completely different jokes. Not like any of these: ${list(b.avoid, 18, 60).join('; ') || 'none'}.` },
+    ], { json: true, maxTokens: 1100, temperature: 1, timeout: 20000 });
+    return { draft: parseJson(raw) };
   },
 
   // Two sentences of coaching after the meeting. The score is already decided.
@@ -249,6 +292,7 @@ const server = http.createServer(async (req, res) => {
     const who = visitor(req);
     limit(`all:${who}`, 20, 60000); limit('everyone', 120, 60000);
     if (path === '/api/meeting') limit(`meeting:${who}`, 6, 600000);
+    if (path === '/api/episode') limit(`episode:${who}`, 10, 600000);
     return sendJson(res, 200, await route(await readBody(req)));
   } catch (err) {
     if (!err.status) console.error(path, err);
