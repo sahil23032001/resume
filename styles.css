@@ -853,3 +853,42 @@ body {
   line-height: 1.1;
   margin: 0.25rem 0 0.5rem;
 }
+
+/* Fun Game Juice: Confetti, Character Reactions & Crisis Shake */
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 150;
+}
+
+.conflict-msg { position: relative; }
+.char-react {
+  position: absolute;
+  top: -10px;
+  right: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.16rem 0.48rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  animation: popReact 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes popReact {
+  from { opacity: 0; transform: translateY(6px) scale(0.8); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes crisisShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.is-shaking { animation: crisisShake 0.35s ease; }
