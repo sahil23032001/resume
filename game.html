@@ -11,10 +11,41 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=24" />
+  <link rel="stylesheet" href="styles.css?v=25" />
 </head>
 <body class="war-room-body">
   <div class="ambient-mesh" aria-hidden="true"></div>
+
+  <!-- Animated Team Meeting Whiteboard & Doodles Background -->
+  <div class="meeting-bg" aria-hidden="true">
+    <svg class="meeting-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" fill="none">
+      <!-- Whiteboard frame -->
+      <rect x="110" y="60" width="980" height="440" rx="18" stroke="currentColor" stroke-opacity="0.07" stroke-width="2" stroke-dasharray="8 8"/>
+      <!-- Animated squiggle arrow -->
+      <path class="doodle-draw" d="M165 140 C 230 95, 310 170, 380 120" stroke="#60a5fa" stroke-opacity="0.24" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- Sticky notes -->
+      <g class="doodle-float">
+        <rect x="160" y="210" width="76" height="68" rx="6" fill="#f59e0b" fill-opacity="0.08" stroke="#f59e0b" stroke-opacity="0.25" stroke-width="1.5" transform="rotate(-4 198 244)"/>
+        <line x1="174" y1="234" x2="220" y2="231" stroke="#f59e0b" stroke-opacity="0.3" stroke-width="2" stroke-linecap="round"/>
+        <line x1="175" y1="248" x2="210" y2="246" stroke="#f59e0b" stroke-opacity="0.25" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <g class="doodle-float-slow">
+        <rect x="965" y="130" width="78" height="70" rx="6" fill="#22c55e" fill-opacity="0.08" stroke="#22c55e" stroke-opacity="0.25" stroke-width="1.5" transform="rotate(5 1004 165)"/>
+        <path d="M982 162 L995 174 L1022 148" stroke="#22c55e" stroke-opacity="0.35" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <!-- Coffee mug with animated steam -->
+      <g transform="translate(970, 360)">
+        <rect x="0" y="18" width="38" height="34" rx="6" stroke="currentColor" stroke-opacity="0.18" stroke-width="2"/>
+        <path d="M38 25 C48 25, 48 42, 38 42" stroke="currentColor" stroke-opacity="0.18" stroke-width="2"/>
+        <path class="steam-rise" d="M12 12 Q8 4 14 -4" stroke="currentColor" stroke-opacity="0.22" stroke-width="2" stroke-linecap="round"/>
+        <path class="steam-rise delay" d="M24 12 Q28 4 22 -4" stroke="currentColor" stroke-opacity="0.22" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <!-- Meeting table & sketchy sparks -->
+      <ellipse cx="600" cy="610" rx="340" ry="44" stroke="currentColor" stroke-opacity="0.07" stroke-width="2" stroke-dasharray="6 6"/>
+      <path class="doodle-twinkle" d="M210 420 L216 404 L222 420 L238 426 L222 432 L216 448 L210 432 L194 426 Z" stroke="#ec4899" stroke-opacity="0.25" stroke-width="1.8"/>
+      <path class="doodle-twinkle delay" d="M950 265 L954 253 L958 265 L970 269 L958 273 L954 285 L950 273 L938 269 Z" stroke="#60a5fa" stroke-opacity="0.28" stroke-width="1.8"/>
+    </svg>
+  </div>
 
   <header class="masthead container">
     <a href="index.html" class="brand">
