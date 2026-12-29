@@ -2,10 +2,11 @@
 // Run: node boardroom/balance.test.js
 const assert = require('assert');
 const data = require('./scenarios.js');
-global.window = { BoardroomData: data, Doodles: { Stage: class {} } };
-require('./story.js'); // adds the Lalaji meeting
-const { SCENARIOS } = data;
 const R = require('./rules.js');
+global.window = { BoardroomData: data, BoardroomRules: R, Doodles: { Stage: class {} } };
+require('./story.js'); // the first Lalaji meeting
+require('./lalaji.js'); // the rest of the season
+const { SCENARIOS } = data;
 
 const subsets = (a) => a.reduce((acc, x) => acc.concat(acc.map((s) => [...s, x])), [[]]);
 

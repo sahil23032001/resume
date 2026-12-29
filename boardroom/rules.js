@@ -161,7 +161,7 @@
     const ev = (d.evidence || []).slice(0, 4);
     if (ev.length < 4) throw new Error('needs four pieces of evidence');
     const evidence = ev.map((e, i) => ({
-      id: 'e' + i, title: s(e.title, 44), text: s(e.text, 170), kind: i === 3 ? 'trap' : 'strong', moves: MOVES[i],
+      id: 'e' + i, title: s(e.title, 52), text: s(e.text, 170), kind: i === 3 ? 'trap' : 'strong', moves: MOVES[i],
       trust: i === 3 ? { arjun: -1, meera: -1 } : undefined,
       react: { who: who(e.react_who), text: s(e.react, 110), act: act(e.act) },
     }));

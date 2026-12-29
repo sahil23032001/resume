@@ -74,7 +74,7 @@
   addEventListener('resize', resize); resize();
   let last = 0;
   function frame(t) { const dt = (t - last) / 1000; last = t; if (!window.BOARDROOM_MANUAL) { stage.tick(dt > 0 ? dt : 0.016); stage.draw(); } requestAnimationFrame(frame); }
-  stage.onLine = (who, text) => { if (mode === 'home') return; const p = h('p', null, h('b', { style: { '--c': who === 'you' ? '#c9b8ff' : CAST[who].color } }, who === 'you' ? 'You' : CAST[who].name), ' ', text); talk.append(p); while (talk.children.length > 3) talk.firstChild.remove(); };
+  stage.onLine = (who, text) => { if (mode === 'home') return; const p = h('p', null, h('b', { style: { '--c': who === 'you' ? '#c9b8ff' : (CAST[who] || { color: '#ffe15c' }).color } }, who === 'you' ? 'You' : (CAST[who] || { name: 'Lalaji' }).name), ' ', text); talk.append(p); while (talk.children.length > 3) talk.firstChild.remove(); };
   const point = (e) => { const r = $('stage').getBoundingClientRect(); return stage.personAt((e.clientX - r.left) / stage.cssk - stage.pad, (e.clientY - r.top) / stage.cssk); };
   $('stage').addEventListener('click', (e) => { if (stage.skip()) return; if (mode === 'moves') { const id = point(e); if (id && !meeting.asked.includes(id) && R.canAfford(meeting, 'ask')) doAsk(id); } });
   $('stage').addEventListener('pointermove', (e) => { const id = mode === 'moves' ? point(e) : null; stage.hover = id && !meeting.asked.includes(id) && R.canAfford(meeting, 'ask') ? id : null; $('stage').style.cursor = stage.hover || stage.bubble ? 'pointer' : 'default'; });
@@ -107,19 +107,22 @@
   async function walkIn(order, gap = 420, hurry = 1) { const all = []; for (const id of order) { all.push(stage.enter(id, { hurry })); all[all.length - 1].catch(() => {}); await stage.wait(gap); } await Promise.all(all); }
 
   /* ---------- home ---------- */
+  let shelf = 'office';
   function home() {
     mode = 'home'; toTop();
-    const next = SCENARIOS.find((s) => !save.done[s.id]) || SCENARIOS[0], played = Object.keys(save.done).length;
+    const list = SCENARIOS.filter((s) => (s.season || 'office') === shelf), next = list.find((s) => !save.done[s.id]) || list[0], played = Object.keys(save.done).length;
+    const tab_ = (k, t) => h('button', { type: 'button', 'aria-pressed': String(shelf === k), on: { click: () => { shelf = k; home(); } } }, t);
+    const special = shelf === 'lalaji' ? ['Ask Lalaji for leave', 'Or for work from home, a comp-off or a raise. He argues back.', () => window.AskLalaji.open(kit)] : ['A brand new story', 'Pick a world. The AI writes a meeting nobody has played before.', writer];
     show(
       h('div', { class: 'hello' },
         h('div', null, h('h1', null, 'Read the room'), h('p', null, 'You\'re the product manager. Five people want five different things, and you have 45 minutes. Being right isn\'t enough. You need three hands in the air.')),
         h('button', { class: 'go', on: { click: () => start(next) } }, played ? 'Next meeting' : 'Take the empty chair')),
-      h('h2', { class: 'sub' }, played ? `Your calendar: ${played} of ${SCENARIOS.length} survived` : 'Or pick your problem'),
-      h('ul', { class: 'invites' }, h('li', null, h('button', { class: 'invite ai', on: { click: writer } }, h('strong', null, 'A brand new story'), h('span', null, 'Pick a world. The AI writes a meeting nobody has played before.'))), SCENARIOS.map((s) => { const d = save.done[s.id]; return h('li', null, h('button', { class: 'invite', on: { click: () => start(s) } }, h('strong', null, s.title), h('span', null, s.invite), d && h('em', null, `Last time: ${d.type}`))); })));
+      h('div', { class: 'chips shelf', role: 'group', 'aria-label': 'Choose a set of meetings' }, tab_('office', 'Product trouble'), tab_('lalaji', 'Lalaji Pro Max')),
+      h('ul', { class: 'invites' }, h('li', null, h('button', { class: 'invite ai', on: { click: special[2] } }, h('strong', null, special[0]), h('span', null, special[1]))), list.map((s) => { const d = save.done[s.id]; return h('li', null, h('button', { class: 'invite', on: { click: () => start(s) } }, h('strong', null, s.title), h('span', null, s.invite), d && h('em', null, `Last time: ${d.type}`))); })));
     scene(async (ok) => {
       stage.showClock = false; stage.writeBoard('Read the room'); stage.player.here = false;
       await walkIn(['meera', 'riya', 'arjun', 'maya', 'kabir'], 380);
-      for (let i = 0; ok(); i++) { const s = SCENARIOS[i % SCENARIOS.length]; for (const l of s.opening.slice(0, 4)) await stage.say(l.who, l.text, l); await stage.wait(500); }
+      for (let i = 0; ok(); i++) { const s = list[i % list.length]; for (const l of s.opening.slice(0, 4)) await stage.say(l.who, l.text, l); await stage.wait(500); }
     });
   }
 
@@ -142,7 +145,9 @@
   }
 
   /* ---------- a meeting ---------- */
+  const mix = (a) => a.map((x) => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
   function start(s) {
+    s = { ...s, options: mix(s.options), evidence: mix(s.evidence) }; // so the answer is never in the same place
     scenario = s; meeting = R.newMeeting(s, s.own ? null : save.memory); outcome = null; mode = 'opening'; toTop(); tab = 'ask'; talk.replaceChildren();
     const skip = h('button', { class: 'go' }, 'Skip to my turn');
     show(h('div', { class: 'wait' }, h('div', null, h('h2', null, s.title), h('p', null, s.invite)), skip));
@@ -247,7 +252,7 @@
   function finish(r) {
     mode = 'end'; const s = scenario, best = r.happened.id === s.best;
     if (!s.own) { save.memory = R.remember(save.memory, meeting, r); save.done[s.id] = { type: r.type.name, score: r.score }; keep(); }
-    const left = SCENARIOS.filter((x) => !save.done[x.id]), next = left[0] || pick(SCENARIOS.filter((x) => x.id !== s.id));
+    const left = SCENARIOS.filter((x) => !save.done[x.id] && x.season === s.season), next = left[0] || pick(SCENARIOS.filter((x) => x.id !== s.id));
     const weak = Object.entries(r.skills).sort((a, b) => a[1] - b[1])[0][0];
     const TIP = { listening: `You didn't ask ${r.missed.map((p) => CAST[p].name)[0] || 'enough people'}. Ask before you argue: the most useful facts are usually the awkward ones.`, evidence: 'Bring one solid piece of evidence per meeting, and leave the impressive but empty one in your bag.', judgement: 'Look for a smaller option hiding between the loud ones. It is often the one nobody has said yet.', buyin: 'Before you call a vote, count three people you know are with you. If you can\'t name them, keep asking.' };
     const coach = h('p', null, TIP[weak]);
@@ -305,6 +310,9 @@
       h('a', { class: 'plain', target: '_blank', rel: 'noopener', href: 'https://www.linkedin.com/feed/?shareActive=true' }, 'Open LinkedIn'), h('button', { class: 'plain', on: { click: () => d.close() } }, 'Close')), note);
     d.onclose = () => { if (recording) recording(); }; d.showModal();
   }
+
+  const kit = { h, show, focus, home, toTop, play, scene, stage, post, sound, saveFile, live: () => live, mode: (m) => { mode = m; }, confetti: () => { if (!calm) stage.confetti(); },
+    crowd: (mood, emote) => ORDER.forEach((p) => { stage.people[p].mood = mood; stage.people[p].lookTo = 0; if (emote) stage.emote(p, emote, 2); }) };
 
   // Hooks for the render script and tests.
   window.Boardroom = { stage, clip, card, start: (id) => start(SCENARIOS.find((s) => s.id === id)), state: () => ({ mode, meeting, outcome, live }) };

@@ -66,6 +66,6 @@
 
   S.prototype.drawVisitor = function () {
     const v = this.visitor, c = this.ctx, k = this.calm ? 0 : 1, s = Math.sin(this.T * 6) * k, w = v.going ? Math.sin(this.T * 14) * k : 0;
-    c.save(); c.translate(v.x, this.L.table + (this.L.lip - this.L.table) * 0.72 - Math.abs(w) * 5); c.scale(1.15, 1.15); this.pen.seed(220); this.pen.wob = 1; DRAW[v.kind](this.pen, s, w, Math.sin(this.T * 5) > 0); c.restore();
+    c.save(); c.translate(v.x, this.L.table + (this.L.lip - this.L.table) * 0.72 - Math.abs(w) * 5); c.scale(this.visitorScale || 1.15, this.visitorScale || 1.15); this.pen.seed(220); this.pen.wob = 1; DRAW[v.kind](this.pen, s, w, Math.sin(this.T * 5) > 0); c.restore();
   };
 })();

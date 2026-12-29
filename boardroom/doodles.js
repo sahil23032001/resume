@@ -104,8 +104,8 @@
       if (this.bubble) {
         const b = this.bubble; b.age += dt; const before = Math.floor(b.shown * b.words);
         b.shown = Math.min(1, b.shown + dt / b.read); const now = Math.floor(b.shown * b.words);
-        const sp = this.people[b.who]; if (sp) sp.talk = b.shown < 1 ? 1 : 0; else this.player.talk = b.shown < 1 ? 1 : 0;
-        if (now !== before) this.onSound('blip', b.who === 'you' ? 250 : LOOKS[b.who].voice);
+        const sp = this.people[b.who]; if (sp) sp.talk = b.shown < 1 ? 1 : 0; else if (b.who === 'you') this.player.talk = b.shown < 1 ? 1 : 0;
+        if (now !== before) this.onSound('blip', b.who === 'you' ? 250 : (LOOKS[b.who] || { voice: 95 }).voice);
       }
       this.sky += dt * (this.fast ? 1.4 : 0.006);
       if (this.paper) { this.paper.t = Math.min(1, this.paper.t + dt * 2.2); }
@@ -395,13 +395,13 @@
       const size = clamp(15.5 / this.cssk, 25, this.tall ? 34 : 34), lh = size * 1.28, max = this.tall ? L.w - 90 : Math.min(520, 230 + b.text.length * 3.2);
       const lines = this.wrap(b.text, max, size, false); c.font = `400 ${size}px ${HAND}`; const name = you ? 'You' : b.who[0].toUpperCase() + b.who.slice(1);
       const w = Math.max(...lines.map((l) => c.measureText(l).width), 90) + 44, h = lines.length * lh + 26 + size * 0.95;
-      const px = you ? L.w / 2 : this.people[b.who].x, tipY = you ? L.h - 104 : this.headTop(b.who) - 6;
+      const guest = this.people[b.who] ? null : this.visitor, px = you ? L.w / 2 : guest ? guest.x : (this.people[b.who] || { x: L.w / 2 }).x, tipY = you ? L.h - 104 : this.people[b.who] ? this.headTop(b.who) - 6 : L.table + (L.lip - L.table) * 0.72 - 224;
       const x = clamp(px - w / 2 + (you ? 0 : (px < L.w / 2 ? 50 : -50)), 14, L.w - w - 14), y = Math.max(8, tipY - 24 - h), pop = Math.min(1, b.age * 7), top = y + h;
       c.save(); c.translate(px, tipY); c.scale(0.7 + 0.3 * pop, 0.7 + 0.3 * pop); c.translate(-px, -tipY); pen.seed(160); pen.wob = 1.3;
       const r = 16, tx = clamp(px, x + 34, x + w - 34), tail = Math.max(tipY, top + 8);
       const pts = [[x + r, y], [x + w - r, y], [x + w, y + r], [x + w, top - r], [x + w - r, top], [tx + 15, top], [px, tail], [tx - 13, top], [x + r, top], [x, top - r], [x, y + r]];
       pen.shape(pts, { sharp: true, base: '#fff', w: 3.5 });
-      const col = you ? '#c9b8ff' : LOOKS[b.who].color; c.font = `700 ${size * 0.8}px ${HAND}`; const nw = c.measureText(name).width; c.fillStyle = col; c.fillRect(x + 18, y + 11, nw + 14, size * 0.98); pen.text(name, x + 25, y + 11 + size * 0.79, size * 0.8);
+      const col = you ? '#c9b8ff' : (LOOKS[b.who] || { color: '#ffe15c' }).color; c.font = `700 ${size * 0.8}px ${HAND}`; const nw = c.measureText(name).width; c.fillStyle = col; c.fillRect(x + 18, y + 11, nw + 14, size * 0.98); pen.text(name, x + 25, y + 11 + size * 0.79, size * 0.8);
       let left = Math.ceil(b.shown * b.text.length); lines.forEach((l, i) => { const t = l.slice(0, Math.max(0, left)); left -= l.length + 1; pen.text(t, x + 22, y + size * 1.02 + 14 + (i + 0.78) * lh, size, { bold: false }); }); c.restore();
     }
 

@@ -103,7 +103,7 @@
     K.mode('duel'); const area = h('textarea', { id: 'plead', maxlength: 240, 'aria-label': 'Say it your own way', placeholder: 'Or say it your own way', style: { 'min-height': '52px' } });
     const send = () => { const t = area.value.trim(); if (t) speak(t); };
     area.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
-    K.show(h('div', { class: 'writer' }, h('div', null, h('h2', { class: 'title', style: { 'font-size': '23px' } }, '“' + g.quote + '”'), h('p', { class: 'note' }, 'Signatures: ' + g.yes + ' of ' + NEED + '. Chances left: ' + g.left + '.')),
+    K.show(h('div', { class: 'writer' }, h('div', null, h('h2', { class: 'title', style: { 'font-size': '23px' } }, '“' + g.quote + '”'), h('p', null, 'Signatures: ' + g.yes + ' of ' + NEED + '. Chances left: ' + g.left + '.')),
       h('div', { class: 'stack' }, g.options.map((o) => h('button', { class: 'proof', on: { click: () => speak(o[0], o) } }, h('b', null, o[0])))),
       h('form', { class: 'write', on: { submit: (e) => { e.preventDefault(); send(); } } }, area, h('button', { class: 'go', type: 'submit' }, 'Say it'))));
   }

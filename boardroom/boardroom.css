@@ -149,6 +149,10 @@ summary { cursor: pointer; min-height: 44px; display: list-item; padding: 8px 0;
 .chips button { min-height: 44px; padding: 6px 14px; border: 0; border-radius: 2px; background: var(--deep); color: #fff; font: 700 18px/1.2 var(--hand); }
 .chips [aria-pressed=true] { background: var(--paper); color: var(--ink); }
 
+.shelf { margin: 14px 0 12px; }
+.write textarea { flex: 1; }
+.playing .write { flex-direction: row; }
+
 @media (max-width: 899px) {
   .invites { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .moves { display: block; }
