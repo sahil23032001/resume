@@ -824,71 +824,102 @@ document.getElementById('game-share-btn')?.addEventListener('click', async () =>
   });
 })();
 
-// 4-Week PM Simulator ("Survive the Quarter")
+// 4-Week PM Simulator ("Survive the Quarter" with People Conflicts + Optional Groq Scoring)
 (() => {
   const SCENARIOS = [
     {
-      sender: '@ENG-LEAD · PAGERDUTY',
+      sender: 'WEEK 1 · PRODUCT HUNT LAUNCH EVE',
       title: 'AI Card Bot Hallucinating Lounge Rules',
-      body: '"12% of LLM replies invent airport lounge access. Marketing wants to launch on Product Hunt tomorrow morning. What’s the call?"',
+      p1: ['Maya · VP Growth', '"Product Hunt launch is tomorrow! Ship now with a beta tag — we need top-of-funnel momentum."', 'MG'],
+      p2: ['Arjun · Eng Lead', '"12% of LLM replies invent lounge access. Give me 3 days for a deterministic rules gate."', 'AK'],
       choices: [
-        { title: 'Ship with Beta Disclaimer', hint: 'Fast launch · Risk user trust', delta: { growth: +15, trust: -25, vel: +10, arr: +5 }, log: 'Product Hunt spiked signups (+15% Growth), but users roasted hallucinated fees (-25% Trust).' },
-        { title: 'Gate with Deterministic Rules', hint: 'Delay 3 days · Zero hallucinations', delta: { growth: +5, trust: +22, vel: -10, arr: +12 }, log: 'Took a 3-day hit (-10% Velocity), but CardIQ shipped with 0% hallucinated math (+22% Trust).' },
-        { title: 'Show Source Citations + Fallback', hint: 'Transparent UI · Moderate effort', delta: { growth: +8, trust: +12, vel: -5, arr: +8 }, log: 'Source links calmed users (+12% Trust) while keeping launch momentum.' },
+        { title: 'Ship with Beta Disclaimer', hint: 'Fast launch · Risk user trust', delta: { growth: +15, trust: -25, vel: +10, arr: +5 }, log: 'Maya celebrated the PH spike (+15% Growth), but users roasted wrong fees (-25% Trust). Arjun spent the weekend firefighting.' },
+        { title: 'Gate with Deterministic Rules', hint: 'Delay 3 days · Zero hallucinations', delta: { growth: +5, trust: +22, vel: -10, arr: +12 }, log: 'Maya was frustrated by the 3-day slip (-10% Velocity), but CardIQ launched with 0% hallucinated math (+22% Trust).' },
+        { title: 'Show Source Citations + Fallback', hint: 'Transparent UI · Moderate effort', delta: { growth: +8, trust: +12, vel: -5, arr: +8 }, log: 'Both teams aligned: source links calmed users (+12% Trust) while keeping launch momentum.' },
       ],
     },
     {
-      sender: '@GROWTH-OPS · SLACK',
+      sender: 'WEEK 2 · FUNNEL DROP-OFF STANDOFF',
       title: 'Travelers Dropping Off at Step 4 of 7',
-      body: '"Analytics shows 58% abandonment on our Maharashtra Tourism booking form between Property List and Room Type."',
+      p1: ['Riya · Design Lead', '"58% of MDTC travelers quit between Property List and Room Type. Let’s rebuild it as a 3-step guided flow."', 'RD'],
+      p2: ['Karan · Marketing', '"A full flow rewrite takes sprints! Just drop a 10% exit-intent coupon popup today."', 'KM'],
       choices: [
-        { title: 'Collapse Flow from 7 → 3 Steps', hint: 'Guided Intent → Match → Confirm', delta: { growth: +20, trust: +8, vel: -12, arr: +18 }, log: 'Massive win: 3-step guided booking scaled to 350+ bookings/month (+20% Growth, +18% ARR).' },
-        { title: 'Add Exit-Intent 10% Coupon', hint: 'Quick patch · Hurts margin', delta: { growth: +10, trust: -5, vel: +12, arr: -10 }, log: 'Short-term lift, but margin bled (-10% ARR) and form friction stayed.' },
-        { title: 'Run 2-Week User Interviews', hint: 'Deep research · Slow fix', delta: { growth: -8, trust: +10, vel: -15, arr: -5 }, log: 'Great insights (+10% Trust), but 2 weeks of drop-off cost conversion (-8% Growth).' },
+        { title: 'Collapse Flow from 7 → 3 Steps', hint: 'Intent → Live Match → Confirm', delta: { growth: +20, trust: +8, vel: -12, arr: +18 }, log: 'Riya’s 3-step redesign scaled to 350+ bookings/month (+20% Growth, +18% ARR).' },
+        { title: 'Add Exit-Intent 10% Coupon', hint: 'Quick patch · Hurts margin', delta: { growth: +10, trust: -5, vel: +12, arr: -10 }, log: 'Karan’s coupon gave a brief bump, but margin bled (-10% ARR) and form friction stayed.' },
+        { title: 'Run 2-Week User Interviews', hint: 'Deep research · Slow fix', delta: { growth: -8, trust: +10, vel: -15, arr: -5 }, log: 'Great qualitative insights (+10% Trust), but 2 weeks of drop-off hurt conversion (-8% Growth).' },
       ],
     },
     {
-      sender: '@ENTERPRISE-CS · ESCALATION',
+      sender: 'WEEK 3 · ENTERPRISE ESCALATION',
       title: 'Support Tickets Spiked 25% Post-Onboarding',
-      body: '"10+ capital-markets clients are pinging support daily for MTM P&L and margin alert issues. Engineering is underwater."',
+      p1: ['Vikram · Enterprise CS', '"10+ capital-markets clients are pinging support daily on MTM P&L alerts. Renewals are at risk!"', 'VC'],
+      p2: ['Arjun · Eng Lead', '"If we keep hotfixing tickets live, we’ll miss Q3 infra milestones completely."', 'AK'],
       choices: [
-        { title: 'Self-Serve Paths + Structured RCA', hint: 'Fix root causes · Reclaim eng time', delta: { growth: +6, trust: +18, vel: +18, arr: +12 }, log: 'Root-cause fixes cut tickets by 20% and freed up engineering (+18% Velocity, +18% Trust).' },
-        { title: 'Ask Eng to Hotfix Tickets Live', hint: 'Band-aid · Burnout risk', delta: { growth: 0, trust: +5, vel: -22, arr: +4 }, log: 'Clients felt heard, but roadmap stalled (-22% Velocity).' },
-        { title: 'Redesign Risk Alerts UX First', hint: 'Cleaner visibility · Medium build', delta: { growth: +4, trust: +14, vel: -6, arr: +10 }, log: 'Operational response time dropped 40% (+14% Trust, +10% ARR).' },
+        { title: 'Self-Serve Paths + Structured RCA', hint: 'Fix root causes · Reclaim eng time', delta: { growth: +6, trust: +18, vel: +18, arr: +12 }, log: 'Root-cause fixes cut tickets by 20% and protected Arjun’s roadmap (+18% Velocity, +18% Trust).' },
+        { title: 'Pull Eng Into Live Ticket Triage', hint: 'Band-aid · Burnout risk', delta: { growth: 0, trust: +5, vel: -22, arr: +4 }, log: 'Vikram’s clients felt heard, but Arjun’s sprint velocity crashed (-22% Velocity).' },
+        { title: 'Redesign Risk Alerts UX First', hint: 'Cleaner visibility · Medium build', delta: { growth: +4, trust: +14, vel: -6, arr: +10 }, log: 'Ops response time dropped 40% (+14% Trust, +10% ARR).' },
       ],
     },
     {
-      sender: '@CEO · BOARD PREP',
-      title: 'Retail Traders Requesting High-Leverage Calls',
-      body: '"Power users want DerivAI to output naked high-leverage options for bigger upside. Compliance is nervous."',
+      sender: 'WEEK 4 · BOARDROOM DILEMMA',
+      title: 'Traders Requesting High-Leverage Naked Calls',
+      p1: ['Maya · VP Growth', '"Power traders want DerivAI to output naked high-leverage calls — engagement would skyrocket!"', 'MG'],
+      p2: ['Meera · Risk & Compliance', '"One market gap and retail accounts blow up. We cannot expose users to undefined risk."', 'MC'],
       choices: [
-        { title: 'Default to Risk-Defined Spreads', hint: 'Cap max loss to account size', delta: { growth: +8, trust: +20, vel: +5, arr: +14 }, log: 'Compliance loved it and retail traders stayed solvent (+20% Trust, +14% ARR).' },
-        { title: 'Unlock Naked Calls behind Toggle', hint: 'High engagement · Blow-up risk', delta: { growth: +18, trust: -22, vel: +8, arr: +10 }, log: 'Volume surged (+18% Growth), but 2 accounts blew up (-22% Trust).' },
-        { title: 'Add Interactive Payoff Visualizer', hint: 'Show breakeven & max loss clearly', delta: { growth: +10, trust: +15, vel: -5, arr: +12 }, log: 'Visual payoff curves boosted trader confidence (+15% Trust, +12% ARR).' },
+        { title: 'Default to Risk-Defined Spreads', hint: 'Cap max loss to account size', delta: { growth: +8, trust: +20, vel: +5, arr: +14 }, log: 'Meera signed off and retail traders stayed solvent (+20% Trust, +14% ARR).' },
+        { title: 'Unlock Naked Calls Behind Toggle', hint: 'High engagement · Blow-up risk', delta: { growth: +18, trust: -22, vel: +8, arr: +10 }, log: 'Volume surged (+18% Growth), but 2 accounts blew up and compliance intervened (-22% Trust).' },
+        { title: 'Add Interactive Payoff Visualizer', hint: 'Show breakeven & max loss clearly', delta: { growth: +10, trust: +15, vel: -5, arr: +12 }, log: 'Visual payoff curves aligned both Growth & Compliance (+15% Trust, +12% ARR).' },
       ],
     },
   ];
 
   let week = 0;
   let metrics = { growth: 55, trust: 55, vel: 55, arr: 55 };
-  let history = [];
+  let simGroqKey = sessionStorage.getItem('sj-sim-groq') || '';
+  let busy = false;
 
   const stage = document.getElementById('sim-stage');
   const verdict = document.getElementById('sim-verdict');
   const hud = document.getElementById('sim-hud');
   const logEl = document.getElementById('sim-log');
+  const deltaStrip = document.getElementById('sim-delta-strip');
+  const conflictEl = document.getElementById('sim-conflict');
+  const groqToggle = document.getElementById('sim-groq-toggle');
+  const groqBar = document.getElementById('sim-groq-bar');
+  const groqInput = document.getElementById('sim-groq-key');
+  const groqSave = document.getElementById('sim-groq-save');
   if (!stage || !verdict) return;
+
+  function syncGroqBtn() {
+    if (groqToggle) groqToggle.classList.toggle('active', Boolean(simGroqKey));
+  }
+  syncGroqBtn();
+
+  groqToggle?.addEventListener('click', () => {
+    if (!groqBar) return;
+    groqBar.hidden = !groqBar.hidden;
+    if (!groqBar.hidden) groqInput?.focus();
+  });
+
+  groqSave?.addEventListener('click', () => {
+    const val = groqInput?.value.trim() || '';
+    simGroqKey = val;
+    if (val) sessionStorage.setItem('sj-sim-groq', val);
+    else sessionStorage.removeItem('sj-sim-groq');
+    if (groqBar) groqBar.hidden = true;
+    syncGroqBtn();
+    showToast(val ? 'Groq Story Mode enabled' : 'Switched to deterministic story');
+  });
 
   function clamp(n) { return Math.max(0, Math.min(100, n)); }
 
   function renderMeters() {
-    const map = [
+    [
       ['m-growth-val', 'm-growth-bar', metrics.growth],
       ['m-trust-val', 'm-trust-bar', metrics.trust],
       ['m-vel-val', 'm-vel-bar', metrics.vel],
       ['m-arr-val', 'm-arr-bar', metrics.arr],
-    ];
-    map.forEach(([vId, bId, val]) => {
+    ].forEach(([vId, bId, val]) => {
       const v = document.getElementById(vId);
       const b = document.getElementById(bId);
       if (v) v.textContent = `${val}%`;
@@ -899,13 +930,42 @@ document.getElementById('game-share-btn')?.addEventListener('click', async () =>
     });
   }
 
+  function showDeltas(delta) {
+    if (!deltaStrip) return;
+    const labels = [['growth', 'Growth'], ['trust', 'Trust'], ['vel', 'Velocity'], ['arr', 'ARR']];
+    deltaStrip.innerHTML = '';
+    labels.forEach(([k, name]) => {
+      const d = delta[k] || 0;
+      if (d === 0) return;
+      const chip = document.createElement('span');
+      chip.className = `delta-chip ${d > 0 ? 'pos' : 'neg'}`;
+      chip.textContent = `${d > 0 ? '+' : ''}${d}% ${name}`;
+      deltaStrip.appendChild(chip);
+    });
+    deltaStrip.hidden = deltaStrip.children.length === 0;
+  }
+
   function renderWeek() {
     const sc = SCENARIOS[week];
     if (!sc) return;
-    if (hud) hud.textContent = `WEEK ${week + 1} / 4 · INCOMING SLACK`;
+    if (hud) hud.textContent = `WEEK ${week + 1} / 4 · STAKEHOLDER CONFLICT`;
     document.getElementById('sim-sender').textContent = sc.sender;
     document.getElementById('sim-title').textContent = sc.title;
-    document.getElementById('sim-body').textContent = sc.body;
+    document.getElementById('sim-p1-name').textContent = sc.p1[0];
+    document.getElementById('sim-p1-quote').textContent = sc.p1[1];
+    document.getElementById('sim-p2-name').textContent = sc.p2[0];
+    document.getElementById('sim-p2-quote').textContent = sc.p2[1];
+    const avatars = conflictEl?.querySelectorAll('.c-avatar');
+    if (avatars && avatars.length >= 2) {
+      avatars[0].textContent = sc.p1[2];
+      avatars[1].textContent = sc.p2[2];
+    }
+    // Re-trigger conflict bubble animation
+    if (conflictEl) {
+      conflictEl.style.display = 'none';
+      void conflictEl.offsetHeight;
+      conflictEl.style.display = '';
+    }
     sc.choices.forEach((c, i) => {
       document.getElementById(`sim-c${i}-title`).textContent = c.title;
       document.getElementById(`sim-c${i}-hint`).textContent = c.hint;
@@ -933,38 +993,113 @@ document.getElementById('game-share-btn')?.addEventListener('click', async () =>
     }
   }
 
+  async function evaluateWithGroq(sc, decisionText) {
+    if (!simGroqKey) return null;
+    try {
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${simGroqKey}` },
+        body: JSON.stringify({
+          model: 'llama-3.1-8b-instant',
+          temperature: 0.4,
+          max_tokens: 180,
+          messages: [
+            {
+              role: 'system',
+              content:
+                'You are a PM simulator engine. Return ONLY valid JSON: {"growth":int,"trust":int,"vel":int,"arr":int,"log":"1 sentence stakeholder reaction"}. Deltas must be between -25 and +25.',
+            },
+            {
+              role: 'user',
+              content: `Conflict: ${sc.title}. ${sc.p1[0]} says ${sc.p1[1]}. ${sc.p2[0]} says ${sc.p2[1]}. PM Decision: "${decisionText}".`,
+            },
+          ],
+        }),
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      const raw = data?.choices?.[0]?.message?.content?.trim() || '';
+      const jsonMatch = raw.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) return null;
+      const parsed = JSON.parse(jsonMatch[0]);
+      return {
+        delta: {
+          growth: Number(parsed.growth) || 0,
+          trust: Number(parsed.trust) || 0,
+          vel: Number(parsed.vel) || 0,
+          arr: Number(parsed.arr) || 0,
+        },
+        log: String(parsed.log || 'Decision executed.'),
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  async function applyOutcome(delta, logText) {
+    metrics.growth = clamp(metrics.growth + delta.growth);
+    metrics.trust = clamp(metrics.trust + delta.trust);
+    metrics.vel = clamp(metrics.vel + delta.vel);
+    metrics.arr = clamp(metrics.arr + delta.arr);
+    renderMeters();
+    showDeltas(delta);
+    if (logEl) logEl.textContent = logText;
+    playTick(640, 0.04);
+
+    const zero = Object.entries(metrics).find(([, v]) => v <= 0);
+    if (zero) { endQuarter(zero[0]); return; }
+    week += 1;
+    if (week >= SCENARIOS.length) endQuarter(null);
+    else renderWeek();
+  }
+
   document.querySelectorAll('[data-sim-pick]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
+      if (busy) return;
       const idx = Number(btn.dataset.simPick);
       const sc = SCENARIOS[week];
       const pick = sc?.choices[idx];
       if (!pick) return;
-
-      metrics.growth = clamp(metrics.growth + pick.delta.growth);
-      metrics.trust = clamp(metrics.trust + pick.delta.trust);
-      metrics.vel = clamp(metrics.vel + pick.delta.vel);
-      metrics.arr = clamp(metrics.arr + pick.delta.arr);
-      history.push(idx);
-      renderMeters();
-      if (logEl) logEl.textContent = pick.log;
-      playTick(620, 0.04);
-
-      const zero = Object.entries(metrics).find(([, v]) => v <= 0);
-      if (zero) { endQuarter(zero[0]); return; }
-
-      week += 1;
-      if (week >= SCENARIOS.length) endQuarter(null);
-      else renderWeek();
+      busy = true;
+      if (simGroqKey && logEl) logEl.textContent = '⚡ Groq evaluating stakeholder impact...';
+      const groqRes = await evaluateWithGroq(sc, pick.title);
+      await applyOutcome(groqRes ? groqRes.delta : pick.delta, groqRes ? `⚡ ${groqRes.log}` : pick.log);
+      busy = false;
     });
+  });
+
+  document.getElementById('sim-custom-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    const input = document.getElementById('sim-custom-input');
+    const txt = input?.value.trim();
+    if (!txt) return;
+    input.value = '';
+    const sc = SCENARIOS[week];
+    busy = true;
+    if (simGroqKey) {
+      if (logEl) logEl.textContent = '⚡ Groq scoring your custom PM call...';
+      const groqRes = await evaluateWithGroq(sc, txt);
+      if (groqRes) {
+        await applyOutcome(groqRes.delta, `⚡ ${groqRes.log}`);
+        busy = false;
+        return;
+      }
+    }
+    // Deterministic fallback for custom text without Groq key
+    const hasGuard = /rule|rag|test|rca|cut|3|spread|cit/i.test(txt);
+    const delta = hasGuard ? { growth: +8, trust: +15, vel: +4, arr: +10 } : { growth: +10, trust: +4, vel: +6, arr: +6 };
+    await applyOutcome(delta, `Custom PM Call ("${txt}") executed — stakeholders aligned on next sprint.`);
+    busy = false;
   });
 
   function resetSim() {
     week = 0;
     metrics = { growth: 55, trust: 55, vel: 55, arr: 55 };
-    history = [];
     stage.hidden = false;
     verdict.hidden = true;
-    if (logEl) logEl.textContent = 'Week 1 — Make your call to see how the product metrics react.';
+    if (deltaStrip) deltaStrip.hidden = true;
+    if (logEl) logEl.textContent = 'Week 1 — Resolve the stakeholder conflict below.';
     playTick(600);
     renderWeek();
   }
