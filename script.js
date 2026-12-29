@@ -379,3 +379,97 @@ document.getElementById('chat-form')?.addEventListener('submit', (e) => {
 });
 
 document.getElementById('year').textContent = String(new Date().getFullYear());
+
+// Make-Style Interactive Workflow Canvas
+const WORKFLOWS = {
+  cardiq: {
+    nodes: [
+      ['User Spend Query', '"Best dining card, ₹80k/mo"'],
+      ['Deterministic Rules', '50+ cards → 4 eligible'],
+      ['Vector RAG', 'Exact caps & lounge rules'],
+      ['Cited Recommendation', '0% hallucinated math'],
+    ],
+    logs: [
+      '01 // Parsed intent: Dining + ₹80,000/mo spend profile (8ms)',
+      '02 // Rules Engine filtered 50+ cards → 4 meeting income & CIBIL (14ms)',
+      '03 // Vector RAG fetched verified reward caps & lounge limits (34ms)',
+      '04 // Ranked top 3 cards with cited terms — 0 hallucinations (Done in 56ms)',
+    ],
+  },
+  mdtc: {
+    nodes: [
+      ['Conversational Intent', '"Weekend stay in Mahabaleshwar"'],
+      ['Property & Avail APIs', '60+ MDTC properties synced'],
+      ['Reservation Lock', 'State & fallback validated'],
+      ['Confirmed Booking', '7 steps → 3 · 350+/mo'],
+    ],
+    logs: [
+      '01 // Extracted destination, dates & party size in 1 turn (11ms)',
+      '02 // Queried Property + Live Availability APIs across 60+ resorts (42ms)',
+      '03 // Locked room inventory & applied edge-case fallback guard (28ms)',
+      '04 // Booking confirmed in 3 steps — 350+ monthly bookings (Done in 81ms)',
+    ],
+  },
+};
+
+let activeWf = 'cardiq';
+let wfRunning = false;
+const wfNodes = [...document.querySelectorAll('#wf-canvas .wf-node')];
+const wfWires = [...document.querySelectorAll('#wf-canvas .wf-wire')];
+const wfStatus = document.getElementById('wf-status');
+const wfLog = document.getElementById('wf-log');
+const wfRunBtn = document.getElementById('wf-run-btn');
+
+function renderWorkflow(key) {
+  const wf = WORKFLOWS[key];
+  if (!wf) return;
+  activeWf = key;
+  wfNodes.forEach((n, i) => {
+    n.classList.remove('is-active', 'is-done');
+    n.querySelector('strong').textContent = wf.nodes[i][0];
+    n.querySelector('small').textContent = wf.nodes[i][1];
+  });
+  wfWires.forEach((w) => w.classList.remove('is-flowing'));
+  if (wfStatus) wfStatus.textContent = 'IDLE · CLICK RUN';
+  if (wfLog) wfLog.innerHTML = 'Ready — press <strong>▶ Run Pipeline</strong> to trace execution.';
+}
+
+document.querySelectorAll('[data-wf]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (wfRunning) return;
+    document.querySelectorAll('[data-wf]').forEach((b) => {
+      const active = b === btn;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+    renderWorkflow(btn.dataset.wf);
+    playTick(580);
+  });
+});
+
+if (wfRunBtn) {
+  wfRunBtn.addEventListener('click', async () => {
+    if (wfRunning) return;
+    wfRunning = true;
+    wfRunBtn.disabled = true;
+    const wf = WORKFLOWS[activeWf];
+    wfNodes.forEach((n) => n.classList.remove('is-active', 'is-done'));
+    wfWires.forEach((w) => w.classList.remove('is-flowing'));
+    if (wfStatus) wfStatus.textContent = 'RUNNING...';
+
+    for (let i = 0; i < wfNodes.length; i++) {
+      wfNodes[i].classList.add('is-active');
+      if (wfLog) wfLog.textContent = wf.logs[i];
+      playTick(520 + i * 70);
+      await new Promise((r) => setTimeout(r, 460));
+      wfNodes[i].classList.remove('is-active');
+      wfNodes[i].classList.add('is-done');
+      if (wfWires[i]) wfWires[i].classList.add('is-flowing');
+    }
+
+    if (wfStatus) wfStatus.textContent = 'COMPLETED ✓';
+    showToast(`${activeWf.toUpperCase()} pipeline executed cleanly`);
+    wfRunning = false;
+    wfRunBtn.disabled = false;
+  });
+}
