@@ -602,7 +602,7 @@ document.getElementById('game-share-btn')?.addEventListener('click', async () =>
   showToast('Copied Wordle-style PM score!');
 });
 
-// Experimental 60fps HTML5 Canvas Game: "Kill the Friction"
+// Experimental 60fps HTML5 Canvas Game: "PM Multi-Hat: Switch Hats to Ship"
 (() => {
   const canvas = document.getElementById('arcade-canvas');
   const ctx = canvas?.getContext('2d');
@@ -612,27 +612,46 @@ document.getElementById('game-share-btn')?.addEventListener('click', async () =>
   const overlay = document.getElementById('arcade-overlay');
   const ovTitle = document.getElementById('arcade-overlay-title');
   const ovSub = document.getElementById('arcade-overlay-sub');
+  const hatBtns = [...document.querySelectorAll('[data-hat]')];
   if (!canvas || !ctx) return;
 
+  const HATS = {
+    product: { color: '#60a5fa', label: '🧭 PRODUCT HAT', shape: 'circle', tags: ['User', 'Lead', 'Trader'] },
+    systems: { color: '#22c55e', label: '⚙️ SYSTEMS HAT', shape: 'square', tags: ['API Err', 'Latency', 'Bug'] },
+    design: { color: '#f59e0b', label: '🎨 DESIGN HAT', shape: 'triangle', tags: ['7-Step', 'Drop-off', 'UX'] },
+  };
+  const HAT_KEYS = ['product', 'systems', 'design'];
+
+  let currentHat = 'product';
   let running = false;
   let rafId = null;
-  let timeLeft = 20;
-  let converted = 0;
-  let killed = 0;
+  let timeLeft = 30;
+  let scores = { product: 0, systems: 0, design: 0 };
   let paddleX = 480;
-  const paddleW = 124;
+  const paddleW = 136;
   let items = [];
   let particles = [];
   let lastSpawn = 0;
   let timerInt = null;
 
-  const FRICTION_LABELS = ['7-Step Form', 'Hallucination', 'Slow API', 'Support Ticket', 'Drop-off'];
+  function setHat(hat) {
+    if (!HATS[hat]) return;
+    currentHat = hat;
+    hatBtns.forEach((b) => {
+      const active = b.dataset.hat === hat;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+    playTick(hat === 'product' ? 540 : hat === 'systems' ? 640 : 740, 0.025);
+  }
+
+  hatBtns.forEach((b) => b.addEventListener('click', () => setHat(b.dataset.hat)));
 
   function resizeCanvas() {
     const rect = canvas.getBoundingClientRect();
     if (rect.width > 0) {
       canvas.width = Math.round(rect.width);
-      canvas.height = 240;
+      canvas.height = 250;
       paddleX = Math.min(Math.max(paddleX, paddleW / 2), canvas.width - paddleW / 2);
     }
   }
@@ -647,87 +666,89 @@ document.getElementById('game-share-btn')?.addEventListener('click', async () =>
   }
 
   function updateHud() {
-    if (hud) hud.textContent = `${timeLeft}s · CONVERTED ${converted} · FRICTION KILLED ${killed}`;
+    if (hud) hud.textContent = `${timeLeft}s · PRODUCT ${scores.product} · SYSTEMS ${scores.systems} · DESIGN ${scores.design}`;
   }
 
   function endGame() {
     running = false;
     clearInterval(timerInt);
     cancelAnimationFrame(rafId);
+    const total = scores.product + scores.systems + scores.design;
     if (startBtn) startBtn.textContent = '↻ Play Again';
     if (shareBtn) shareBtn.hidden = false;
     if (overlay && ovTitle && ovSub) {
-      ovTitle.textContent = `Sprint Complete: ${converted} Users · ${killed} Friction Killed`;
-      ovSub.textContent = 'Click Copy Score to share your funnel defense run';
+      ovTitle.textContent = `Sprint Complete: ${total} Shipped (${scores.product}P · ${scores.systems}S · ${scores.design}D)`;
+      ovSub.textContent = 'Click Copy Score to share your Multi-Hat PM run';
       overlay.hidden = false;
     }
-    playTick(760, 0.08);
+    playTick(780, 0.08);
   }
 
   function loop(ts) {
     if (!running) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Subtle grid
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
     ctx.lineWidth = 1;
-    for (let x = 0; x < canvas.width; x += 40) {
+    for (let x = 0; x < canvas.width; x += 44) {
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
     }
 
-    if (ts - lastSpawn > 360) {
+    if (ts - lastSpawn > 460) {
       lastSpawn = ts;
-      const isUser = Math.random() > 0.45;
+      const type = HAT_KEYS[Math.floor(Math.random() * HAT_KEYS.length)];
+      const cfg = HATS[type];
       items.push({
-        x: 24 + Math.random() * (canvas.width - 48),
+        x: 28 + Math.random() * (canvas.width - 70),
         y: -14,
-        vy: 2.2 + Math.random() * 1.9,
-        isUser,
-        label: isUser ? 'User' : FRICTION_LABELS[Math.floor(Math.random() * FRICTION_LABELS.length)],
+        vy: 1.9 + Math.random() * 1.4,
+        type,
+        label: cfg.tags[Math.floor(Math.random() * cfg.tags.length)],
       });
     }
 
-    const py = canvas.height - 22;
+    const py = canvas.height - 24;
     for (let i = items.length - 1; i >= 0; i--) {
       const it = items[i];
+      const cfg = HATS[it.type];
       it.y += it.vy;
 
-      // Draw item
+      ctx.fillStyle = cfg.color;
       ctx.beginPath();
-      if (it.isUser) {
+      if (it.type === 'product') {
         ctx.arc(it.x, it.y, 8, 0, Math.PI * 2);
-        ctx.fillStyle = '#60a5fa';
         ctx.fill();
-      } else {
-        ctx.fillStyle = '#ef4444';
+      } else if (it.type === 'systems') {
         ctx.fillRect(it.x - 8, it.y - 8, 16, 16);
-        ctx.font = '10px "JetBrains Mono", monospace';
-        ctx.fillStyle = '#fca5a5';
-        ctx.fillText(it.label, it.x + 12, it.y + 3);
+      } else {
+        ctx.moveTo(it.x, it.y - 9);
+        ctx.lineTo(it.x + 9, it.y + 8);
+        ctx.lineTo(it.x - 9, it.y + 8);
+        ctx.closePath();
+        ctx.fill();
       }
 
-      // Collision with PM Shield
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#e4e4e7';
+      ctx.fillText(it.label, it.x + 12, it.y + 3);
+
       if (it.y >= py - 10 && it.y <= py + 12 && Math.abs(it.x - paddleX) <= paddleW / 2 + 10) {
-        if (it.isUser) {
-          converted += 1;
-          spawnBurst(it.x, py, '#60a5fa', '+User');
-          playTick(720, 0.03);
+        if (it.type === currentHat) {
+          scores[it.type] += 1;
+          spawnBurst(it.x, py, cfg.color, `+1 ${it.type.toUpperCase()}`);
+          playTick(760, 0.03);
+          updateHud();
         } else {
-          killed += 1;
-          spawnBurst(it.x, py, '#22c55e', 'Killed!');
-          playTick(480, 0.03);
+          spawnBurst(it.x, py, '#ef4444', 'Wrong Hat!');
+          playTick(260, 0.04);
         }
-        updateHud();
         items.splice(i, 1);
         continue;
       }
 
-      if (it.y > canvas.height + 16) {
-        items.splice(i, 1);
-      }
+      if (it.y > canvas.height + 16) items.splice(i, 1);
     }
 
-    // Particles
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.x += p.vx;
@@ -744,15 +765,15 @@ document.getElementById('game-share-btn')?.addEventListener('click', async () =>
       ctx.globalAlpha = 1;
     }
 
-    // Draw PM Shield Paddle
-    ctx.fillStyle = '#60a5fa';
+    const activeCfg = HATS[currentHat];
+    ctx.fillStyle = activeCfg.color;
     ctx.beginPath();
-    ctx.roundRect(paddleX - paddleW / 2, py, paddleW, 10, 5);
+    ctx.roundRect(paddleX - paddleW / 2, py, paddleW, 11, 5);
     ctx.fill();
     ctx.font = '600 10px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#e4e4e7';
+    ctx.fillStyle = '#f4f4f5';
     ctx.textAlign = 'center';
-    ctx.fillText('PM SHIELD', paddleX, py - 5);
+    ctx.fillText(activeCfg.label, paddleX, py - 6);
     ctx.textAlign = 'left';
 
     rafId = requestAnimationFrame(loop);
@@ -764,17 +785,19 @@ document.getElementById('game-share-btn')?.addEventListener('click', async () =>
   });
 
   document.addEventListener('keydown', (e) => {
+    if (e.key === '1') setHat('product');
+    if (e.key === '2') setHat('systems');
+    if (e.key === '3') setHat('design');
     if (!running) return;
-    if (e.key === 'ArrowLeft') paddleX = Math.max(paddleW / 2, paddleX - 36);
-    if (e.key === 'ArrowRight') paddleX = Math.min(canvas.width - paddleW / 2, paddleX + 36);
+    if (e.key === 'ArrowLeft') paddleX = Math.max(paddleW / 2, paddleX - 38);
+    if (e.key === 'ArrowRight') paddleX = Math.min(canvas.width - paddleW / 2, paddleX + 38);
   });
 
   startBtn?.addEventListener('click', () => {
     resizeCanvas();
     running = true;
-    timeLeft = 20;
-    converted = 0;
-    killed = 0;
+    timeLeft = 30;
+    scores = { product: 0, systems: 0, design: 0 };
     items = [];
     particles = [];
     if (overlay) overlay.hidden = true;
@@ -793,9 +816,10 @@ document.getElementById('game-share-btn')?.addEventListener('click', async () =>
   });
 
   shareBtn?.addEventListener('click', async () => {
-    const txt = `Kill the Friction (20s PM Arcade): ${converted} Users Converted · ${killed} Friction Killed!\nPlay at https://sahiljain23.netlify.app/#pm-game`;
+    const total = scores.product + scores.systems + scores.design;
+    const txt = `PM Multi-Hat Sprint: ${total} Shipped (🧭${scores.product} Product · ⚙️${scores.systems} Systems · 🎨${scores.design} Design)\nPlay at https://sahiljain23.netlify.app/#pm-game`;
     try { await navigator.clipboard.writeText(txt); } catch {}
     playTick(760);
-    showToast('Copied Arcade Score!');
+    showToast('Copied Multi-Hat Score!');
   });
 })();
