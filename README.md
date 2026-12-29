@@ -14,6 +14,8 @@ A boardroom game about product decisions, at `game.html`. You're the PM. Five pe
 |---|---|
 | `boardroom/scenarios.js` | Six of the meetings, as data |
 | `boardroom/story.js` | The Lalaji meeting, the twists and the visitors who walk across the table |
+| `boardroom/lalaji.js` | Six more Lalaji episodes |
+| `boardroom/ask-lalaji.js` | Ask Lalaji for leave, work from home, a comp-off or a raise. Groq plays him, the rules count the signatures |
 | `boardroom/rules.js` | Time, trust, votes and scoring |
 | `boardroom/doodles.js` | Draws and animates the room on a canvas |
 | `boardroom/boardroom.js` | Runs the game |
