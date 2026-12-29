@@ -110,29 +110,35 @@
   function home() {
     mode = 'home'; toTop();
     const next = SCENARIOS.find((s) => !save.done[s.id]) || SCENARIOS[0], played = Object.keys(save.done).length;
-    const status = h('p', { class: 'note', role: 'status' });
-    const area = h('textarea', { id: 'dilemma', maxlength: 500, 'aria-label': 'Your dilemma', placeholder: 'My boss wants a chatbot by Friday. Nobody can say what it is for.' });
-    const own = h('button', { class: 'go', type: 'submit' }, 'Call the meeting');
     show(
       h('div', { class: 'hello' },
         h('div', null, h('h1', null, 'Read the room'), h('p', null, 'You\'re the product manager. Five people want five different things, and you have 45 minutes. Being right isn\'t enough. You need three hands in the air.')),
         h('button', { class: 'go', on: { click: () => start(next) } }, played ? 'Next meeting' : 'Take the empty chair')),
       h('h2', { class: 'sub' }, played ? `Your calendar: ${played} of ${SCENARIOS.length} survived` : 'Or pick your problem'),
-      h('ul', { class: 'invites' }, SCENARIOS.map((s) => { const d = save.done[s.id]; return h('li', null, h('button', { class: 'invite', on: { click: () => start(s) } }, h('strong', null, s.title), h('span', null, s.invite), d && h('em', null, `Last time: ${d.type}`))); })),
-      h('details', { class: 'mess' }, h('summary', null, 'Or bring your own mess'), h('form', { class: 'own', on: { submit: async (e) => {
-        e.preventDefault(); const dilemma = area.value.trim(); if (dilemma.length < 15) { status.textContent = 'Add a little more, so the room has something to argue about.'; return; }
-        if (!live) { status.textContent = PREVIEW ? 'This needs the live AI, which only runs on Sahil\'s site. The six meetings above work here.' : 'The AI that writes new meetings isn\'t awake yet. Try again in a minute, or pick a meeting above.'; return; }
-        own.disabled = true; status.textContent = 'Sending the invites. This takes about ten seconds.'; const at = run;
-        let s = null; for (let i = 0; i < 2 && !s; i++) { try { s = R.fromDraft((await post('/api/meeting', { dilemma }, 32000)).draft); } catch (err) { if (err.status === 429 || err.status === 400) { status.textContent = err.message; own.disabled = false; return; } } }
-        own.disabled = false; if (at !== run) return; if (s) start(s); else status.textContent = 'The room couldn\'t agree on an agenda. Try wording it differently.';
-      } } },
-        h('div', null, h('p', null, 'Describe a real decision you\'re stuck on. The AI turns it into a meeting you can play. Leave out names and secrets.')),
-        h('div', null, h('div', { class: 'write' }, area, own), status))));
+      h('ul', { class: 'invites' }, h('li', null, h('button', { class: 'invite ai', on: { click: writer } }, h('strong', null, 'A brand new story'), h('span', null, 'Pick a world. The AI writes a meeting nobody has played before.'))), SCENARIOS.map((s) => { const d = save.done[s.id]; return h('li', null, h('button', { class: 'invite', on: { click: () => start(s) } }, h('strong', null, s.title), h('span', null, s.invite), d && h('em', null, `Last time: ${d.type}`))); })));
     scene(async (ok) => {
       stage.showClock = false; stage.writeBoard('Read the room'); stage.player.here = false;
       await walkIn(['meera', 'riya', 'arjun', 'maya', 'kabir'], 380);
       for (let i = 0; ok(); i++) { const s = SCENARIOS[i % SCENARIOS.length]; for (const l of s.opening.slice(0, 4)) await stage.say(l.who, l.text, l); await stage.wait(500); }
     });
+  }
+
+  /* ---------- a new story ---------- */
+  function writer() {
+    let style = 'surprise'; const status = h('p', { class: 'note', role: 'status' });
+    const area = h('textarea', { id: 'dilemma', maxlength: 500, 'aria-label': 'Your own problem, if you have one', placeholder: 'Optional: add your own problem. My boss wants a chatbot by Friday and nobody knows why.' });
+    const go = h('button', { class: 'go', type: 'submit' }, 'Write my story');
+    const chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Story world' }, window.BoardroomData.STYLES.map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(k === style), on: { click: (e) => { style = k; chips.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === e.currentTarget)); } } }, t)));
+    show(h('form', { class: 'writer', on: { submit: async (e) => {
+      e.preventDefault(); if (go.disabled) return;
+      if (!live) { status.textContent = PREVIEW ? 'New stories need the live AI, which only runs on Sahil\'s site.' : 'The AI writer isn\'t awake yet. Try again in a minute, or play Lalaji Pro Max while you wait.'; return; }
+      go.disabled = true; const at = run, jokes = ['Finding someone to blame', 'Booking a room that is already booked', 'Adding a twist', 'Teaching five people to disagree', 'Hiding the useful fact']; let j = 0;
+      const tick = () => { status.textContent = jokes[j++ % jokes.length] + '. This takes about ten seconds.'; }; tick(); const timer = setInterval(tick, 3000);
+      let s = null, stop = ''; for (let i = 0; i < 2 && !s && !stop; i++) { try { s = R.fromDraft((await post('/api/meeting', { dilemma: area.value.trim(), style, avoid: save.seen || [] }, 40000)).draft); } catch (err) { if (err.status === 429 || err.status === 400) stop = err.message; } }
+      clearInterval(timer); go.disabled = false; if (at !== run || !go.isConnected) return;
+      if (s) { save.seen = [s.title, ...(save.seen || [])].slice(0, 8); keep(); start(s); } else status.textContent = stop || 'The writer lost the plot. Press the button to try again.';
+    } } }, h('h2', { class: 'title' }, 'What should go wrong today?'), chips, area, h('div', { class: 'row' }, go, h('button', { class: 'plain', type: 'button', on: { click: home } }, 'All meetings'), status)));
+    focus('.title');
   }
 
   /* ---------- a meeting ---------- */
@@ -154,6 +160,7 @@
 
   function turn() {
     mode = 'moves'; ORDER.forEach((id) => { stage.people[id].lookTo = 0; }); stage.minutes = meeting.minutes;
+    if (scenario.twist && !meeting.twisted && meeting.asked.length + meeting.shown.length + meeting.spoken.length >= 2) return twist(scenario.twist);
     if (meeting.minutes < R.COST.ask) return timeUp();
     const canAsk = R.canAfford(meeting, 'ask'), canShow = R.canAfford(meeting, 'show');
     const area = h('textarea', { id: 'speech', maxlength: 400, 'aria-label': 'What you say', placeholder: 'What if we' });
@@ -197,6 +204,10 @@
       ORDER.forEach((p) => { const d = meeting.trust[p] - before[p]; if (d) { stage.emote(p, d > 0 ? 'up' : 'down', 2.6); stage.people[p].mood = d > 0 ? 'happy' : 'cross'; } });
       for (const l of lines) await stage.say(l.who, l.text, { act: l.act }); if (ok()) turn();
     });
+  }
+  function twist(t) {
+    meeting.twisted = true; busy('Hang on', t.text);
+    play(async (ok) => { sound('door'); const leave = await stage.visit(t.visitor); stage.writeBoard(t.board, window.Doodles.RED); ORDER.forEach((p) => stage.emote(p, 'what', 2.2)); await stage.wait(1500); await stage.say(t.who, t.say, { act: 'facepalm' }); await leave(); await stage.say('kabir', 'Where were we? I am starting to like the quick answer.', { act: 'sip' }); stage.writeBoard(scenario.board); if (ok()) turn(); });
   }
   function timeUp() { busy('Time is up', 'Kabir is looking at the clock.'); play(async (ok) => { await stage.say('kabir', 'That\'s time. What are we voting on?', { act: 'point' }); if (ok()) choose(); }); }
 

@@ -1,7 +1,10 @@
 // Plays every possible meeting (without speeches) and checks the game stays a game.
 // Run: node boardroom/balance.test.js
 const assert = require('assert');
-const { SCENARIOS } = require('./scenarios.js');
+const data = require('./scenarios.js');
+global.window = { BoardroomData: data, Doodles: { Stage: class {} } };
+require('./story.js'); // adds the Lalaji meeting
+const { SCENARIOS } = data;
 const R = require('./rules.js');
 
 const subsets = (a) => a.reduce((acc, x) => acc.concat(acc.map((s) => [...s, x])), [[]]);

@@ -142,6 +142,13 @@ summary { cursor: pointer; min-height: 44px; display: list-item; padding: 8px 0;
 .end { gap: 14px 40px; } .end .row { padding-top: 12px; } .stat { margin: 10px 0 4px; } .stat b { font-size: 36px; } .coach { margin-top: 12px; padding: 10px 14px; }
 .missed { margin-top: 8px; }
 
+.invites { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.invite.ai { background: var(--marker); }
+.writer { display: grid; gap: 14px; } .writer .title { font-size: 30px; outline: 0; } .writer textarea { min-height: 70px; } .writer .note { margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { min-height: 44px; padding: 6px 14px; border: 0; border-radius: 2px; background: var(--deep); color: #fff; font: 700 18px/1.2 var(--hand); }
+.chips [aria-pressed=true] { background: var(--paper); color: var(--ink); }
+
 @media (max-width: 899px) {
   .invites { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .moves { display: block; }

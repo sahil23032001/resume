@@ -63,7 +63,7 @@
     reset() {
       this.gen++; this.waits.forEach((w) => w.no(new Error('cancelled'))); this.waits = [];
       this.people = {}; this.bubble = null; this.paper = null; this.papers = []; this.boardText = ''; this.boardT = 0; this.boardColor = INK;
-      this.minutes = 45; this.showClock = true; this.tally = null; this.shake = 0; this.scraps = []; this.storm = false; this.fast = 0; this.sky = 0.3; this.sayDone = null;
+      this.minutes = 45; this.showClock = true; this.tally = null; this.shake = 0; this.scraps = []; this.storm = false; this.visitor = null; this.fast = 0; this.sky = 0.3; this.sayDone = null;
       this.player = { in: 0, talk: 0, act: null }; this.caption = null;
       ORDER.forEach((id, i) => { this.people[id] = { id, i, x: -200, sit: 0, away: true, walking: 0, phase: i, act: null, actT: 0, mood: 'calm', emote: null, emoteT: 0, look: 0, lookTo: 0, talk: 0, vote: null, hands: [[-30, 60], [30, 60]], rise: 0, tilt: 0, blink: hash(i) * 3, slammed: false }; });
     }
@@ -199,6 +199,7 @@
       c.save(); if (this.shake > 0) c.translate(0, Math.sin(this.T * 60) * 5 * this.shake);
       this.drawTable(); c.restore();
       ppl.forEach((p) => this.drawArms(p));
+      if (this.visitor) this.drawVisitor();
       if (!this.card && !this.hidePlayer) this.drawPlayer();
       ppl.forEach((p) => this.drawEmote(p));
       if (this.storm) this.drawStorm();

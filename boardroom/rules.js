@@ -53,6 +53,8 @@
     });
     // Being asked matters. Being asked and then ignored matters too.
     if (m.asked.includes(who)) s += option.answers.includes(who) ? 2 : -1;
+    // After the mid-meeting twist, the boss feels the pull of the quick answer.
+    if (m.twisted && who === 'kabir' && option.id === m.scenario.popular) s += 1;
     return s + m.trust[who];
   }
 
@@ -167,8 +169,10 @@
     PEOPLE.forEach((p) => { const t = (d.truths || {})[p] || {}; truths[p] = { say: s(t.say, 190), note: s(t.note, 64) }; });
     const opening = (d.opening || []).slice(0, 6).map((l) => ({ who: who(l.who), text: s(l.text, 130), act: act(l.act) }));
     if (opening.length < 4) throw new Error('opening too short');
+    let twist = null; const w = d.twist || {};
+    try { twist = { visitor: String(w.visitor), board: s(w.board, 18), text: s(w.text, 150), who: who(w.who), say: s(w.say, 120) }; } catch { /* a story still works without one */ }
     return {
-      id: 'own', own: true, title: s(d.title, 48), invite: s(d.invite, 120), board: s(d.board, 18),
+      id: 'own', own: true, twist, title: s(d.title, 48), invite: s(d.invite, 120), board: s(d.board, 18),
       opening, truths, evidence, options, best: 'best', popular: 'popular', fallback: 'popular',
       key: { who: who((d.key || {}).who), with: s((d.key || {}).with, 200), without: s((d.key || {}).without, 200) },
     };
