@@ -14,7 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=16" />
+  <link rel="stylesheet" href="styles.css?v=17" />
 </head>
 <body>
   <div class="ambient-mesh" aria-hidden="true"></div>
@@ -185,30 +185,36 @@
           </div>
         </article>
 
-        <!-- Bento 0B: Experimental 60fps Canvas Arcade Game -->
+        <!-- Bento 0B: Experimental 60fps Canvas Multi-Hat PM Game -->
         <article class="spotlight-card bento-wide game-card" id="pm-game">
           <div class="workflow-top">
             <div>
               <div class="card-head">
-                <span class="tag-pill live"><span class="live-dot"></span>Experimental Arcade · 60fps Canvas</span>
-                <span class="mono-label" id="arcade-hud">20s · CONVERTED 0 · FRICTION KILLED 0</span>
+                <span class="tag-pill live"><span class="live-dot"></span>Multi-Hat Arcade · 60fps Canvas</span>
+                <span class="mono-label" id="arcade-hud">30s · PRODUCT 0 · SYSTEMS 0 · DESIGN 0</span>
               </div>
-              <h3 class="bento-title">Kill the Friction: 20s Funnel Arcade</h3>
+              <h3 class="bento-title">PM Multi-Hat: Switch Hats to Ship</h3>
               <p class="bento-desc">
-                Move your PM Shield (mouse, touch, or ← → keys). <strong>Catch Users (blue)</strong> to convert them and <strong>smash Friction Bugs (red)</strong> before they hit your funnel.
+                Move with mouse/touch or <strong>← →</strong>, and switch hats with <strong>1 / 2 / 3</strong> (or click):
+                <strong>1 Product</strong> catches Users (blue), <strong>2 Systems</strong> fixes API Bugs (green), <strong>3 Design</strong> cuts UX Friction (amber).
               </p>
             </div>
             <div class="workflow-controls">
-              <button type="button" class="btn btn-primary wf-run-btn" id="arcade-start-btn">▶ Start 20s Sprint</button>
+              <div class="seg-control" role="tablist" aria-label="Switch PM Hat">
+                <button type="button" class="seg-btn active" data-hat="product" aria-selected="true">[1] 🧭 Product</button>
+                <button type="button" class="seg-btn" data-hat="systems" aria-selected="false">[2] ⚙️ Systems</button>
+                <button type="button" class="seg-btn" data-hat="design" aria-selected="false">[3] 🎨 Design</button>
+              </div>
+              <button type="button" class="btn btn-primary wf-run-btn" id="arcade-start-btn">▶ Start 30s Sprint</button>
               <button type="button" class="btn btn-secondary wf-run-btn" id="arcade-share-btn" hidden>Copy Score</button>
             </div>
           </div>
 
           <div class="arcade-wrap">
-            <canvas id="arcade-canvas" width="960" height="260" aria-label="Kill the Friction playable arcade game"></canvas>
+            <canvas id="arcade-canvas" width="960" height="250" aria-label="PM Multi-Hat playable arcade game"></canvas>
             <div class="arcade-overlay" id="arcade-overlay">
-              <strong id="arcade-overlay-title">Ready to defend the funnel?</strong>
-              <span id="arcade-overlay-sub">Catch blue users · Block red friction bugs · 20 seconds</span>
+              <strong id="arcade-overlay-title">Wear all 3 PM hats in 30 seconds</strong>
+              <span id="arcade-overlay-sub">Press 1 (Product · Blue) · 2 (Systems · Green) · 3 (Design · Amber)</span>
             </div>
           </div>
         </article>
@@ -530,6 +536,6 @@
     </form>
   </aside>
 
-  <script src="script.js?v=16"></script>
+  <script src="script.js?v=17"></script>
 </body>
 </html>
