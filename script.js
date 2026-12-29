@@ -352,14 +352,34 @@ function appendMsg(text, role, sources = []) {
   chatMsgs.scrollTop = chatMsgs.scrollHeight;
 }
 
-function answerChat(q) {
+async function answerChat(q) {
   if (/^(hi|hello|hey)\b/i.test(q.trim())) {
     appendMsg('Hey! Ask me about Sahil’s PM work (Stratzi.ai, Nerve Solutions), live builds (CardIQ, DerivAI, IPO Intelligence), or availability.', 'bot');
     return;
   }
   const chunks = retrieveChunks(q, 3);
-  if (chunks.length) appendMsg(chunks[0].text, 'bot', chunks);
-  else appendMsg('I only answer from Sahil’s verified profile! Try asking about MDTC, Nerve Solutions, CardIQ, DerivAI, SQL, or availability.', 'bot');
+  if (chunks.length) {
+    try {
+      const res = await fetch('https://resume-jjq6.onrender.com/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          query: q,
+          context: chunks.map((c) => `[${c.id}] ${c.text}`).join('\n'),
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.reply) {
+          appendMsg(data.reply, 'bot', chunks);
+          return;
+        }
+      }
+    } catch {}
+    appendMsg(chunks[0].text, 'bot', chunks);
+  } else {
+    appendMsg('I only answer from Sahil’s verified profile! Try asking about MDTC, Nerve Solutions, CardIQ, DerivAI, SQL, or availability.', 'bot');
+  }
 }
 
 document.querySelectorAll('.chat-chip').forEach((c) => c.addEventListener('click', () => {
@@ -1011,7 +1031,7 @@ document.getElementById('game-share-btn')?.addEventListener('click', async () =>
   }
 
   // Set your Render / Railway backend URL here after deploying portfolio/server/
-  const GROQ_BACKEND_URL = window.GROQ_BACKEND_URL || '';
+  const GROQ_BACKEND_URL = window.GROQ_BACKEND_URL || 'https://resume-jjq6.onrender.com';
 
   async function evaluateWithGroq(sc, decisionText) {
     if (GROQ_BACKEND_URL) {
