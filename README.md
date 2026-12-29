@@ -12,8 +12,9 @@ A boardroom game about product decisions, at `game.html`. You're the PM. Five pe
 
 | File | What it does |
 |---|---|
-| `boardroom/scenarios.js` | The six meetings, as data |
-| `boardroom/rules.js` | Time, trust, votes and ascoring |
+| `boardroom/scenarios.js` | Six of the meetings, as data |
+| `boardroom/story.js` | The Lalaji meeting, the twists and the visitors who walk across the table |
+| `boardroom/rules.js` | Time, trust, votes and scoring |
 | `boardroom/doodles.js` | Draws and animates the room on a canvas |
 | `boardroom/boardroom.js` | Runs the game |
 | `boardroom/balance.test.js` | Plays every possible meeting to check that the easy answer is a trap and the best one has to be earned |
