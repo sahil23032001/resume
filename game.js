@@ -175,6 +175,12 @@
     document.querySelectorAll('.seat').forEach((s) => {
       s.classList.toggle('is-speaking', m.speakers.includes(s.dataset.seat));
     });
+    // Re-trigger speech bubble pop animation each meeting
+    document.querySelectorAll('.t-bubble').forEach((b) => {
+      b.style.animation = 'none';
+      void b.offsetHeight;
+      b.style.animation = '';
+    });
     m.choices.forEach((c, i) => {
       document.getElementById(`wr-c${i}-t`).textContent = c.t;
       document.getElementById(`wr-c${i}-s`).textContent = c.s;
@@ -218,6 +224,17 @@
         const el = document.getElementById(`mood-${k}`);
         if (el) el.textContent = txt;
       });
+    }
+
+    document.querySelectorAll('.seat').forEach((s) => {
+      s.classList.remove('is-reacting');
+      void s.offsetWidth;
+      s.classList.add('is-reacting');
+    });
+    const ticker = document.getElementById('wr-val-ticker');
+    if (ticker) {
+      ticker.classList.add('is-bumping');
+      setTimeout(() => ticker.classList.remove('is-bumping'), 350);
     }
 
     const deltasEl = document.getElementById('wr-outcome-deltas');
