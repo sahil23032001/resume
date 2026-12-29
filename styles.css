@@ -1211,3 +1211,19 @@ body {
   display: inline-block;
   transition: transform 0.2s ease, color 0.2s ease;
 }
+
+.wr-judge-box {
+  max-width: 560px;
+  margin: 0 auto 1.35rem;
+  background: var(--surface-2);
+  border: 1px dashed var(--accent);
+  border-radius: 14px;
+  padding: 0.95rem 1.15rem;
+  text-align: left;
+}
+.wr-judge-box p {
+  font-size: 0.88rem;
+  color: var(--ink);
+  margin-top: 0.3rem;
+  line-height: 1.5;
+}
