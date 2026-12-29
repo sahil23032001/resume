@@ -406,3 +406,64 @@ body {
   .bento-grid, .impact-strip, .modal-grid, .flow-3, .telemetry-trio { grid-template-columns: 1fr; }
   .flow-arrow, .live-clock, .cmd-pill { display: none; }
 }
+
+/* Make-Style Interactive Workflow Canvas */
+.workflow-card { display: block; }
+.workflow-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.15rem; }
+.workflow-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
+.wf-run-btn { padding: 0.52rem 1rem; font-size: 0.82rem; }
+
+.wf-canvas {
+  display: grid;
+  grid-template-columns: 1fr 34px 1fr 34px 1fr 34px 1fr;
+  align-items: center;
+  gap: 0.25rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.15rem;
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.wf-node {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.wf-node.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 10px 26px rgba(96, 165, 250, 0.16);
+  transform: translateY(-2px);
+}
+
+.wf-node.is-done { border-color: #22c55e; }
+.wf-badge { font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; color: var(--accent); letter-spacing: 0.04em; }
+.wf-node strong { font-size: 0.85rem; }
+.wf-node small { font-size: 0.74rem; color: var(--ink-3); }
+
+.wf-wire { height: 2px; background: var(--border); position: relative; overflow: hidden; border-radius: 2px; }
+.wf-wire span { position: absolute; inset: 0; background: var(--accent); transform: translateX(-100%); transition: transform 0.35s ease; }
+.wf-wire.is-flowing span { transform: translateX(0); }
+
+.wf-log {
+  margin-top: 0.85rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--ink-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.8rem;
+}
+
+@media (max-width: 920px) {
+  .wf-canvas { grid-template-columns: 1fr; gap: 0.6rem; }
+  .wf-wire { display: none; }
+}
