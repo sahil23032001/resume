@@ -1,242 +1,162 @@
 const CASE_STUDIES = {
-  cardiq: {
-    tag: 'AI + FINTECH // LIVE PRODUCT',
-    title: 'CardIQ — AI Credit Card Recommendation Engine',
-    subtitle: 'Decision-grade credit card discovery across 50+ cards and 15+ issuers.',
-    problem:
-      'Credit card comparison sites overwhelm users with SEO fluff and affiliate bias, while pure LLM chatbots hallucinate fees, reward caps, and lounge eligibility.',
-    solution:
-      'Built a normalized, source-attributed data model spanning fees, reward multipliers, and eligibility, paired with a deterministic-first hybrid pipeline (Rules Engine + Vector RAG + LLM reasoning).',
-    tradeoff:
-      'Chose deterministic rules for hard eligibility and math calculations instead of letting the LLM compute rewards — trading open-ended flexibility for zero-hallucination financial accuracy.',
-    impact:
-      'Delivers transparent, personalized card rankings with cited reward rules across 50+ Indian credit cards.',
-    url: 'https://ai-card-recommender.vercel.app',
-  },
-  derivai: {
-    tag: 'AI + CAPITAL MARKETS // LIVE PRODUCT',
-    title: 'DerivAI — Risk-Defined Options Strategy Builder',
-    subtitle: 'Actionable Indian derivatives strategies tailored to account size and risk.',
-    problem:
-      'Retail derivatives traders often enter undefined-risk positions without understanding breakeven points, margin requirements, or max drawdown relative to their capital.',
-    solution:
-      'Designed an AI-assisted strategy builder generating vertical spreads and hedged structures with clear position sizing, breakeven, max profit/loss, and payoff visualization.',
-    tradeoff:
-      'Constrained outputs to risk-defined multi-leg structures and enforced capital-constraint filters before strategy generation, prioritizing capital preservation over exotic setups.',
-    impact:
-      'Helps traders evaluate risk-reward and capital fit in seconds before placing orders.',
-    url: 'https://builder-stratgey.vercel.app',
-  },
-  ipo: {
-    tag: 'FINTECH ANALYTICS // LIVE PRODUCT',
-    title: 'IPO Intelligence — Real-Time Retail Analytics',
-    subtitle: 'Unified NSE/BSE subscription, GMP signals, and sentiment scoring.',
-    problem:
-      'Retail IPO investors bounce across fragmented portals to check QIB/NII/Retail subscription ratios, Grey Market Premium (GMP), and listing-gain vs. long-term fundamentals.',
-    solution:
-      'Built a single decision-support view integrating NSE/BSE data, GMP signals, and a structured scoring framework backed by serverless caching.',
-    tradeoff:
-      'Implemented serverless response caching with tuned TTLs rather than raw real-time polling, cutting API costs while keeping decision metrics fresh.',
-    impact:
-      'Consolidates fragmented pre-listing signals into a fast, scannable scoring dashboard.',
-    url: 'https://ipo-trackers.vercel.app',
-  },
   mdtc: {
     tag: '0-TO-1 AI PRODUCT // STRATZI.AI',
-    title: 'MDTC Conversational AI Booking Assistant',
+    title: 'MDTC Conversational Booking Assistant',
     subtitle: 'End-to-end travel discovery & reservation across 60+ Maharashtra Tourism properties.',
-    problem:
-      'Travelers faced a fragmented 7-step multi-page web booking flow with high drop-off between destination discovery, availability checks, and final reservation.',
-    solution:
-      'Mapped the full booking journey and shipped a guided conversational AI assistant integrating 4 backend systems (property, availability, reservation, booking) with explicit state handling and fallback paths.',
-    tradeoff:
-      'Paired free-form conversational intent with structured quick-select state cards for dates and room inventory, preventing dead-end chats when live availability changes.',
-    impact:
-      'Collapsed completion from 7 steps to 3 and scaled to 350+ monthly bookings across 60+ properties.',
+    problem: 'Travelers faced a fragmented 7-step multi-page web booking flow with high drop-off between discovery, availability checks, and final reservation.',
+    solution: 'Shipped a guided conversational AI assistant integrating 4 backend systems (property, availability, reservation, booking) with explicit state handling and fallback paths.',
+    tradeoff: 'Paired free-form intent with structured quick-select state cards for dates and room inventory, preventing dead-end chats when live availability changes.',
+    impact: 'Collapsed completion from 7 steps to 3 and scaled to 350+ monthly bookings across 60+ properties.',
   },
   aum: {
     tag: 'ENTERPRISE FINTECH // NERVE SOLUTIONS',
     title: 'Enterprise AUM & Risk Platform Redesign',
     subtitle: 'Real-time visibility across margin utilization, MTM P&L, and compliance.',
-    problem:
-      'Capital markets operations and risk teams were slowed down by fragmented views across net positions, margin thresholds, and recurring support escalations.',
-    solution:
-      'Owned the AUM & Risk Dashboard redesign with engineering and design, standardized enterprise onboarding runbooks for 10+ clients, and instituted self-serve RCA loops.',
-    tradeoff:
-      'Prioritized high-frequency risk alerts and MTM P&L drill-downs over cosmetic customization, getting enterprise teams to value faster.',
-    impact:
-      'Cut operational response time by 40%, client time-to-go-live by 30%, and recurring support tickets by 20%.',
+    problem: 'Capital markets ops and risk teams were slowed down by fragmented views across net positions, margin thresholds, and recurring support escalations.',
+    solution: 'Owned the AUM & Risk Dashboard redesign, standardized enterprise onboarding runbooks for 10+ clients, and instituted self-serve RCA loops.',
+    tradeoff: 'Prioritized high-frequency risk alerts and MTM P&L drill-downs over cosmetic customization, getting enterprise teams to value faster.',
+    impact: 'Cut operational response time by 40%, client time-to-go-live by 30%, and recurring support tickets by 20%.',
+  },
+  cardiq: {
+    tag: 'AI + FINTECH // LIVE BUILD',
+    title: 'CardIQ — Deterministic-First Financial AI',
+    subtitle: 'Decision-grade credit card discovery across 50+ cards and 15+ issuers.',
+    problem: 'Comparison sites overwhelm users with affiliate bias, while pure LLM chatbots hallucinate fees, reward caps, and lounge eligibility.',
+    solution: 'Built a normalized, source-attributed data model paired with a deterministic-first hybrid pipeline (Rules Engine + Vector RAG + LLM reasoning).',
+    tradeoff: 'Chose deterministic rules for hard eligibility and math instead of letting the LLM compute rewards — trading open-ended flexibility for zero-hallucination accuracy.',
+    impact: 'Delivers transparent, personalized card rankings with cited reward rules across 50+ Indian credit cards.',
+    url: 'https://ai-card-recommender.vercel.app',
+  },
+  derivai: {
+    tag: 'AI + CAPITAL MARKETS // LIVE BUILD',
+    title: 'DerivAI — Risk-Defined Options Strategy Builder',
+    subtitle: 'Actionable Indian derivatives strategies tailored to account size and risk.',
+    problem: 'Retail derivatives traders often enter undefined-risk positions without understanding breakeven points or max drawdown relative to their capital.',
+    solution: 'Designed an AI-assisted strategy builder generating vertical spreads and hedges with position sizing, breakeven, max profit/loss, and payoff visualization.',
+    tradeoff: 'Constrained outputs to risk-defined multi-leg structures and enforced capital-constraint filters before strategy generation.',
+    impact: 'Helps traders evaluate risk-reward and capital fit in seconds before placing orders.',
+    url: 'https://builder-stratgey.vercel.app',
+  },
+  ipo: {
+    tag: 'FINTECH ANALYTICS // LIVE BUILD',
+    title: 'IPO Intelligence — Real-Time Retail Analytics',
+    subtitle: 'Unified NSE/BSE subscription, GMP signals, and sentiment scoring.',
+    problem: 'Retail IPO investors bounce across fragmented portals to check QIB/NII/Retail subscription ratios and GMP signals.',
+    solution: 'Built a single decision-support view integrating NSE/BSE data, GMP signals, and a structured scoring framework backed by serverless caching.',
+    tradeoff: 'Implemented serverless response caching with tuned TTLs rather than raw polling, cutting API costs while keeping metrics fresh.',
+    impact: 'Consolidates fragmented pre-listing signals into a fast, scannable scoring dashboard.',
+    url: 'https://ipo-trackers.vercel.app',
   },
 };
 
-// Theme toggle (Warm Dark <-> Paper Light)
-const rootEl = document.documentElement;
-const themeToggle = document.getElementById('theme-toggle');
-const themeIcon = themeToggle?.querySelector('.theme-icon');
-const themeLabel = themeToggle?.querySelector('.theme-label');
-
-function applyTheme(theme) {
-  rootEl.setAttribute('data-theme', theme);
-  if (themeIcon && themeLabel) {
-    themeIcon.textContent = theme === 'dark' ? '☀' : '☾';
-    themeLabel.textContent = theme === 'dark' ? 'Light' : 'Dark';
-  }
+// Synthesized Web Audio Tactile Clicks (Zero external audio files)
+let soundEnabled = true;
+let audioCtx = null;
+function playTick(freq = 540, dur = 0.025) {
+  if (!soundEnabled) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch {}
 }
 
-const savedTheme = localStorage.getItem('sj-theme-v4') || 'dark';
-applyTheme(savedTheme);
+// Sonner-style Toast
+const toastStack = document.getElementById('toast-stack');
+function showToast(msg) {
+  if (!toastStack) return;
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  toastStack.appendChild(el);
+  setTimeout(() => el.remove(), 2400);
+}
+
+// Theme Toggle (Dark default)
+const rootEl = document.documentElement;
+const themeToggle = document.getElementById('theme-toggle');
+function applyTheme(theme) {
+  rootEl.setAttribute('data-theme', theme);
+  if (themeToggle) {
+    themeToggle.textContent = theme === 'dark' ? '☀' : '☾';
+    themeToggle.setAttribute('data-tip', theme === 'dark' ? 'Light Mode' : 'Dark Mode');
+  }
+}
+applyTheme(localStorage.getItem('sj-theme-v5') || 'dark');
 
 if (themeToggle) {
   themeToggle.addEventListener('click', () => {
     const next = rootEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     applyTheme(next);
-    localStorage.setItem('sj-theme-v4', next);
+    localStorage.setItem('sj-theme-v5', next);
+    playTick(620);
+    showToast(`Switched to ${next} mode`);
   });
 }
 
-// Mobile menu toggle
-const navToggle = document.querySelector('.nav-toggle');
-const navMenu = document.querySelector('.nav-links');
-
-if (navToggle && navMenu) {
-  navToggle.addEventListener('click', () => {
-    const isOpen = navMenu.classList.toggle('is-open');
-    navToggle.setAttribute('aria-expanded', String(isOpen));
+// Sound Toggle
+const soundToggle = document.getElementById('sound-toggle');
+if (soundToggle) {
+  soundToggle.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+    soundToggle.setAttribute('data-tip', soundEnabled ? 'Sound: On' : 'Sound: Off');
+    soundToggle.style.opacity = soundEnabled ? '1' : '0.45';
+    if (soundEnabled) playTick(700);
+    showToast(soundEnabled ? 'Tactile sound enabled' : 'Sound muted');
   });
+}
 
-  navMenu.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      navMenu.classList.remove('is-open');
-      navToggle.setAttribute('aria-expanded', 'false');
+// Live IST Clock
+const istClock = document.getElementById('ist-clock');
+function updateClock() {
+  if (!istClock) return;
+  const now = new Date();
+  const str = now.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false });
+  istClock.textContent = `IST ${str}`;
+}
+updateClock();
+setInterval(updateClock, 15000);
+
+// 60fps Cursor Spotlight on Cards
+document.querySelectorAll('.spotlight-card').forEach((card) => {
+  card.addEventListener('pointermove', (e) => {
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  });
+});
+
+// macOS-Style Dock Magnification Physics
+const dock = document.querySelector('.dock');
+const dockItems = [...document.querySelectorAll('.dock-item')];
+if (dock && window.matchMedia('(pointer: fine)').matches) {
+  dock.addEventListener('pointermove', (e) => {
+    dockItems.forEach((item) => {
+      const rect = item.getBoundingClientRect();
+      const center = rect.left + rect.width / 2;
+      const dist = Math.abs(e.clientX - center);
+      const scale = Math.max(1, 1.38 - dist / 140);
+      item.style.transform = `translateY(${-(scale - 1) * 14}px) scale(${scale.toFixed(3)})`;
     });
   });
-}
-
-// Project category filtering
-const filterButtons = document.querySelectorAll('.filter-btn');
-const projectCards = document.querySelectorAll('.project-card');
-
-filterButtons.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const filter = btn.dataset.filter;
-
-    filterButtons.forEach((b) => {
-      b.classList.remove('active');
-      b.setAttribute('aria-selected', 'false');
-    });
-    btn.classList.add('active');
-    btn.setAttribute('aria-selected', 'true');
-
-    projectCards.forEach((card) => {
-      const categories = (card.dataset.category || '').split(' ');
-      const show = filter === 'all' || categories.includes(filter);
-      card.classList.toggle('is-hidden', !show);
-    });
-  });
-});
-
-// Case study modal
-const modal = document.getElementById('case-modal');
-const modalTag = document.getElementById('modal-tag');
-const modalTitle = document.getElementById('modal-title');
-const modalSubtitle = document.getElementById('modal-subtitle');
-const modalProblem = document.getElementById('modal-problem');
-const modalSolution = document.getElementById('modal-solution');
-const modalTradeoff = document.getElementById('modal-tradeoff');
-const modalImpact = document.getElementById('modal-impact');
-const modalLiveLink = document.getElementById('modal-live-link');
-
-function openCaseModal(key) {
-  const data = CASE_STUDIES[key];
-  if (!data || !modal) return;
-
-  modalTag.textContent = data.tag;
-  modalTitle.textContent = data.title;
-  modalSubtitle.textContent = data.subtitle;
-  modalProblem.textContent = data.problem;
-  modalSolution.textContent = data.solution;
-  modalTradeoff.textContent = data.tradeoff;
-  modalImpact.textContent = data.impact;
-
-  if (data.url) {
-    modalLiveLink.href = data.url;
-    modalLiveLink.hidden = false;
-  } else {
-    modalLiveLink.hidden = true;
-  }
-
-  modal.hidden = false;
-  document.body.style.overflow = 'hidden';
-}
-
-function closeCaseModal() {
-  if (!modal) return;
-  modal.hidden = true;
-  document.body.style.overflow = '';
-}
-
-document.querySelectorAll('[data-open-case]').forEach((btn) => {
-  btn.addEventListener('click', () => openCaseModal(btn.dataset.openCase));
-});
-
-document.querySelectorAll('[data-close-modal]').forEach((el) => {
-  el.addEventListener('click', closeCaseModal);
-});
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && modal && !modal.hidden) {
-    closeCaseModal();
-  }
-});
-
-// Copy email button
-const copyBtn = document.getElementById('copy-email-btn');
-if (copyBtn) {
-  copyBtn.addEventListener('click', async () => {
-    const email = copyBtn.dataset.copy;
-    try {
-      await navigator.clipboard.writeText(email);
-      const original = copyBtn.textContent;
-      copyBtn.textContent = 'Copied!';
-      setTimeout(() => {
-        copyBtn.textContent = original;
-      }, 1800);
-    } catch {
-      window.location.href = `mailto:${email}`;
-    }
+  dock.addEventListener('pointerleave', () => {
+    dockItems.forEach((item) => { item.style.transform = ''; });
   });
 }
 
-// Scroll reveal
-const revealEls = document.querySelectorAll('.reveal');
-if ('IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.12 }
-  );
-  revealEls.forEach((el) => observer.observe(el));
-} else {
-  revealEls.forEach((el) => el.classList.add('is-visible'));
-}
-
-// Footer year
-const yearEl = document.getElementById('year');
-if (yearEl) {
-  yearEl.textContent = String(new Date().getFullYear());
-}
-
-// Interactive MDTC Before/After Flow Simulator
+// MDTC Before/After Flow Toggle
 const flowBtns = document.querySelectorAll('[data-flow-mode]');
-const flowPanelAfter = document.getElementById('flow-panel-after');
-const flowPanelBefore = document.getElementById('flow-panel-before');
-
+const flowAfter = document.getElementById('flow-panel-after');
+const flowBefore = document.getElementById('flow-panel-before');
 flowBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
     const mode = btn.dataset.flowMode;
@@ -245,18 +165,60 @@ flowBtns.forEach((btn) => {
       b.classList.toggle('active', active);
       b.setAttribute('aria-selected', String(active));
     });
-    if (flowPanelAfter && flowPanelBefore) {
-      flowPanelAfter.hidden = mode !== 'after';
-      flowPanelBefore.hidden = mode !== 'before';
+    if (flowAfter && flowBefore) {
+      flowAfter.hidden = mode !== 'after';
+      flowBefore.hidden = mode !== 'before';
     }
+    playTick(560);
   });
 });
 
-// Interactive CardIQ Architecture Simulator
-const archBtns = document.querySelectorAll('[data-arch-mode]');
-const archPanelHybrid = document.getElementById('arch-panel-hybrid');
-const archPanelLlm = document.getElementById('arch-panel-llm');
+// DerivAI Interactive Options Payoff Playground
+const STRATS = {
+  bull: {
+    path: 'M 16 86 L 110 86 L 205 24 L 304 24',
+    beX: '139',
+    rr: 'R:R 1 : 2.1',
+    profit: 'Max Profit: +₹18,400',
+    loss: 'Max Risk: -₹8,600',
+  },
+  condor: {
+    path: 'M 16 86 L 75 86 L 110 28 L 210 28 L 245 86 L 304 86',
+    beX: '92',
+    rr: 'Range-Bound · High Prob',
+    profit: 'Max Profit: +₹12,200',
+    loss: 'Max Risk: -₹9,800',
+  },
+};
+const stratBtns = document.querySelectorAll('[data-strat]');
+const payoffPath = document.getElementById('payoff-path');
+const payoffBe = document.getElementById('payoff-be');
+const stratRr = document.getElementById('strat-rr');
+const stratProfit = document.getElementById('strat-max-profit');
+const stratLoss = document.getElementById('strat-max-loss');
 
+stratBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const s = STRATS[btn.dataset.strat];
+    if (!s) return;
+    stratBtns.forEach((b) => {
+      const active = b === btn;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+    if (payoffPath) payoffPath.setAttribute('d', s.path);
+    if (payoffBe) payoffBe.setAttribute('cx', s.beX);
+    if (stratRr) stratRr.textContent = s.rr;
+    if (stratProfit) stratProfit.textContent = s.profit;
+    if (stratLoss) stratLoss.textContent = s.loss;
+    playTick(600);
+  });
+});
+
+// CardIQ Pure LLM vs Rules+RAG Toggle
+const archBtns = document.querySelectorAll('[data-arch-mode]');
+const archHybrid = document.getElementById('arch-panel-hybrid');
+const archLlm = document.getElementById('arch-panel-llm');
 archBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
     const mode = btn.dataset.archMode;
@@ -265,365 +227,155 @@ archBtns.forEach((btn) => {
       b.classList.toggle('active', active);
       b.setAttribute('aria-selected', String(active));
     });
-    if (archPanelHybrid && archPanelLlm) {
-      archPanelHybrid.hidden = mode !== 'hybrid';
-      archPanelLlm.hidden = mode !== 'llm';
+    if (archHybrid && archLlm) {
+      archHybrid.hidden = mode !== 'hybrid';
+      archLlm.hidden = mode !== 'llm';
     }
+    playTick(560);
   });
 });
 
-// Command Palette (Cmd+K / Ctrl+K)
-const cmdModal = document.getElementById('cmd-modal');
-const cmdTrigger = document.getElementById('cmd-trigger');
+// Copy Email
+document.querySelectorAll('[data-copy]').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    const val = btn.dataset.copy;
+    try { await navigator.clipboard.writeText(val); } catch {}
+    playTick(720);
+    showToast(`Copied ${val} to clipboard`);
+  });
+});
 
-function openCmdModal() {
-  if (!cmdModal) return;
-  cmdModal.hidden = false;
+// Case Study Modal
+const modal = document.getElementById('case-modal');
+function openCaseModal(key) {
+  const data = CASE_STUDIES[key];
+  if (!data || !modal) return;
+  document.getElementById('modal-tag').textContent = data.tag;
+  document.getElementById('modal-title').textContent = data.title;
+  document.getElementById('modal-subtitle').textContent = data.subtitle;
+  document.getElementById('modal-problem').textContent = data.problem;
+  document.getElementById('modal-solution').textContent = data.solution;
+  document.getElementById('modal-tradeoff').textContent = data.tradeoff;
+  document.getElementById('modal-impact').textContent = data.impact;
+  const link = document.getElementById('modal-live-link');
+  if (data.url) { link.href = data.url; link.hidden = false; }
+  else { link.hidden = true; }
+  modal.hidden = false;
   document.body.style.overflow = 'hidden';
+  playTick(580);
 }
-
-function closeCmdModal() {
-  if (!cmdModal) return;
-  cmdModal.hidden = true;
+function closeCaseModal() {
+  if (!modal) return;
+  modal.hidden = true;
   document.body.style.overflow = '';
 }
+document.querySelectorAll('[data-open-case]').forEach((b) => b.addEventListener('click', () => openCaseModal(b.dataset.openCase)));
+document.querySelectorAll('[data-close-modal]').forEach((b) => b.addEventListener('click', closeCaseModal));
 
-if (cmdTrigger) {
-  cmdTrigger.addEventListener('click', openCmdModal);
-}
-
-document.querySelectorAll('[data-close-cmd]').forEach((el) => {
-  el.addEventListener('click', closeCmdModal);
+// Command Palette (Cmd+K)
+const cmdModal = document.getElementById('cmd-modal');
+function openCmdModal() { if (cmdModal) { cmdModal.hidden = false; document.body.style.overflow = 'hidden'; playTick(640); } }
+function closeCmdModal() { if (cmdModal) { cmdModal.hidden = true; document.body.style.overflow = ''; } }
+document.getElementById('cmd-trigger')?.addEventListener('click', openCmdModal);
+document.getElementById('dock-cmd')?.addEventListener('click', openCmdModal);
+document.querySelectorAll('[data-close-cmd]').forEach((b) => b.addEventListener('click', closeCmdModal));
+document.querySelectorAll('[data-cmd-case]').forEach((b) => b.addEventListener('click', () => { closeCmdModal(); openCaseModal(b.dataset.cmdCase); }));
+document.getElementById('cmd-copy-email')?.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText('jainsahil676@gmail.com'); } catch {}
+  closeCmdModal();
+  showToast('Copied jainsahil676@gmail.com');
+});
+document.getElementById('cmd-toggle-theme')?.addEventListener('click', () => {
+  themeToggle?.click();
+  closeCmdModal();
 });
 
 document.addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
-    if (cmdModal && cmdModal.hidden) openCmdModal();
-    else closeCmdModal();
+    cmdModal?.hidden ? openCmdModal() : closeCmdModal();
   }
-  if (e.key === 'Escape' && cmdModal && !cmdModal.hidden) {
+  if (e.key === 'Escape') {
+    closeCaseModal();
     closeCmdModal();
   }
 });
 
-document.querySelectorAll('[data-cmd-case]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const key = btn.dataset.cmdCase;
-    closeCmdModal();
-    openCaseModal(key);
-  });
-});
-
-const cmdCopyEmail = document.getElementById('cmd-copy-email');
-if (cmdCopyEmail) {
-  cmdCopyEmail.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText('jainsahil676@gmail.com');
-    } catch {}
-    closeCmdModal();
-  });
-}
-
-const cmdToggleTheme = document.getElementById('cmd-toggle-theme');
-if (cmdToggleTheme) {
-  cmdToggleTheme.addEventListener('click', () => {
-    const next = rootEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    applyTheme(next);
-    localStorage.setItem('sj-theme-v3', next);
-    closeCmdModal();
-  });
-}
-
-// Free Client-Side Portfolio Assistant (Zero API Cost)
-const CHAT_KB = [
-  {
-    keys: ['mdtc', 'tourism', 'maharashtra', '7', '3', 'stratzi', 'booking', 'insuretech', 'crm'],
-    answer:
-      'At Stratzi.ai (Jun 2026–Present), Sahil shipped the MDTC conversational AI booking assistant across 60+ properties, cutting the flow from 7 steps to 3 (350+ bookings/month) across 4 backend APIs. He also scoped lead management & automation for an InsureTech CRM.',
-  },
-  {
-    keys: ['nerve', 'aum', 'risk', 'capital', 'mtm', 'onboarding', 'ticket', 'support', '40', '30', '20'],
-    answer:
-      'At Nerve Solutions (Sep 2024–Apr 2026), Sahil owned the Enterprise AUM & Risk Dashboard redesign (-40% ops response time), standardized onboarding for 10+ enterprise clients (-30% time-to-go-live), and cut support tickets by 20% via self-serve & RCA.',
-  },
-  {
-    keys: ['cardiq', 'card', 'credit', 'rag', 'llm', 'hallucination', 'deterministic'],
-    answer:
-      'CardIQ (ai-card-recommender.vercel.app) covers 50+ Indian credit cards across 15+ issuers. It uses a deterministic rules engine first for eligibility & reward math, paired with Vector RAG + LLM for cited explanations — preventing financial hallucinations.',
-  },
-  {
-    keys: ['derivai', 'options', 'derivatives', 'strategy', 'hedge', 'spread'],
-    answer:
-      'DerivAI (builder-stratgey.vercel.app) generates risk-defined Indian derivatives strategies (vertical spreads & hedges) calibrated to position sizing, breakeven, max profit/loss, and capital constraints.',
-  },
-  {
-    keys: ['ipo', 'nse', 'bse', 'gmp', 'retail'],
-    answer:
-      'IPO Intelligence (ipo-trackers.vercel.app) is a live retail investment analytics app combining NSE/BSE subscription data, GMP signals, and a scoring framework with serverless caching.',
-  },
-  {
-    keys: ['solytics', 'devops', 'security', 'terraform', 'bash', 'aws'],
-    answer:
-      'As an IT Security & DevOps Intern at Solytics Partners (Aug 2023–May 2024), Sahil built Bash/PowerShell automation (-40% manual effort) and provisioned AWS infra with Terraform (+15% hybrid uptime).',
-  },
-  {
-    keys: ['skill', 'sql', 'ab', 'a/b', 'api', 'jira', 'prd', 'analytics', 'tech', 'stack'],
-    answer:
-      'Core toolkit: Product Discovery, PRDs, Roadmapping, SQL, Funnel Analysis, A/B Testing, REST APIs, Real-Time Pipelines, LLMs/RAG/Vector Search, AWS/Azure (AZ-900), JIRA, and Confluence.',
-  },
-  {
-    keys: ['education', 'mca', 'vit', 'mumbai', 'degree', 'cert', 'azure', 'az-900'],
-    answer:
-      'Education: MCA from VIT Chennai (2022–2024, GPA 7.94/10) and B.Sc. IT from NM College, University of Mumbai (2019–2022, CGPA 8.45/10). Certs: Microsoft Azure Fundamentals (AZ-900), GRC Masterclass, Mastercard Cybersecurity.',
-  },
-  {
-    keys: ['location', 'bengaluru', 'bangalore', 'mumbai', 'remote', 'notice', 'ctc', 'salary', 'available', 'availability', 'hire', 'contact', 'email', 'phone', 'linkedin'],
-    answer:
-      'Sahil is based in Mumbai and open to Bengaluru (hybrid/onsite) or Remote (India) for APM/PM/AI PM roles. Notice period: 30 days. Reach him at jainsahil676@gmail.com or +91 8268861540.',
-  },
+// Deterministic RAG Assistant
+const RAG_CORPUS = [
+  { id: 'MDTC Case', text: 'At Stratzi.ai (Jun 2026–Present), Sahil shipped the MDTC conversational AI booking assistant across 60+ properties, cutting completion from 7 steps to 3 (350+ bookings/month) across 4 backend APIs.', tags: ['mdtc', 'stratzi', 'tourism', 'booking', '7', '3'] },
+  { id: 'Nerve Solutions', text: 'At Nerve Solutions (Sep 2024–Apr 2026), Sahil owned the Enterprise AUM & Risk Dashboard redesign (-40% ops response time), standardized onboarding for 10+ clients (-30% go-live), and cut support tickets by 20% via RCA.', tags: ['nerve', 'aum', 'risk', 'capital', 'onboarding', 'support', '40', '30', '20'] },
+  { id: 'CardIQ', text: 'CardIQ (ai-card-recommender.vercel.app) covers 50+ Indian credit cards across 15+ issuers using a deterministic Rules Engine + Vector RAG + LLM so financial math never hallucinates.', tags: ['cardiq', 'credit', 'card', 'rag', 'llm', 'rules', 'deterministic'] },
+  { id: 'DerivAI', text: 'DerivAI (builder-stratgey.vercel.app) generates risk-defined Indian derivatives strategies (vertical spreads & hedges) calibrated to position sizing, breakeven, and capital constraints.', tags: ['derivai', 'options', 'derivatives', 'strategy', 'hedge', 'payoff'] },
+  { id: 'IPO Intelligence', text: 'IPO Intelligence (ipo-trackers.vercel.app) integrates NSE/BSE subscription data, GMP signals, and sentiment scoring with serverless caching.', tags: ['ipo', 'nse', 'bse', 'gmp', 'retail'] },
+  { id: 'Skills & Education', text: 'Skills: PRDs, SQL, Funnel Analysis, A/B Testing, REST APIs, Real-Time Pipelines, LLMs/RAG, AWS/Azure (AZ-900). Education: MCA (VIT Chennai, 7.94), B.Sc. IT (Mumbai, 8.45).', tags: ['sql', 'ab', 'prd', 'skill', 'education', 'mca', 'vit', 'azure'] },
+  { id: 'Availability & Contact', text: 'Based in Mumbai, open to Bengaluru or Remote (India) for APM/PM/AI PM roles. Notice: 30 days. Email: jainsahil676@gmail.com | +91 8268861540 | GitHub: github.com/sahil23032001.', tags: ['location', 'bengaluru', 'mumbai', 'remote', 'notice', 'contact', 'email', 'github', 'availability'] },
 ];
+const STOP = new Set(['what', 'is', 'sahil', 'the', 'and', 'for', 'about', 'you', 'your', 'with', 'how', 'does', 'tell', 'me', 'experience']);
 
-const chatFab = document.getElementById('chat-fab');
-const chatWidget = document.getElementById('chat-widget');
-const chatClose = document.getElementById('chat-close');
-const chatMessages = document.getElementById('chat-messages');
-const chatForm = document.getElementById('chat-form');
-const chatInput = document.getElementById('chat-input');
-
-function toggleChat(open) {
-  if (!chatWidget || !chatFab) return;
-  const shouldOpen = typeof open === 'boolean' ? open : chatWidget.hidden;
-  chatWidget.hidden = !shouldOpen;
-  chatFab.setAttribute('aria-expanded', String(shouldOpen));
-  if (shouldOpen && chatInput) chatInput.focus();
+function retrieveChunks(q, k = 3) {
+  const tokens = q.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length > 1 && !STOP.has(t));
+  return RAG_CORPUS.map((c) => {
+    let score = 0;
+    const hay = `${c.id} ${c.text}`.toLowerCase();
+    for (const t of tokens) {
+      if (c.tags.some((tag) => tag.includes(t) || t.includes(tag))) score += 3;
+      if (hay.includes(t)) score += 1;
+    }
+    return { c, score };
+  }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, k).map((x) => x.c);
 }
 
-function appendChatMsg(text, role) {
-  if (!chatMessages) return;
+const chatWidget = document.getElementById('chat-widget');
+const chatMsgs = document.getElementById('chat-messages');
+function toggleChat(open) {
+  if (!chatWidget) return;
+  const show = typeof open === 'boolean' ? open : chatWidget.hidden;
+  chatWidget.hidden = !show;
+  playTick(600);
+}
+document.getElementById('dock-chat')?.addEventListener('click', () => toggleChat());
+document.getElementById('chat-close')?.addEventListener('click', () => toggleChat(false));
+
+function appendMsg(text, role, sources = []) {
+  if (!chatMsgs) return;
   const div = document.createElement('div');
   div.className = `chat-msg ${role}`;
   div.textContent = text;
-  chatMessages.appendChild(div);
-  chatMessages.scrollTop = chatMessages.scrollHeight;
-}
-
-function answerQuestion(query) {
-  const q = query.toLowerCase();
-  let best = null;
-  let bestScore = 0;
-
-  for (const item of CHAT_KB) {
-    let score = 0;
-    for (const k of item.keys) {
-      if (q.includes(k)) score += 1;
-    }
-    if (score > bestScore) {
-      bestScore = score;
-      best = item;
-    }
-  }
-
-  if (best && bestScore > 0) return best.answer;
-  return 'I only answer from Sahil’s verified profile so I don’t guess! Try asking about Stratzi.ai (MDTC), Nerve Solutions (AUM & Risk), CardIQ, DerivAI, IPO Intelligence, skills, or availability — or email jainsahil676@gmail.com.';
-}
-
-if (chatFab) chatFab.addEventListener('click', () => toggleChat());
-if (chatClose) chatClose.addEventListener('click', () => toggleChat(false));
-
-document.querySelectorAll('.chat-chip').forEach((chip) => {
-  chip.addEventListener('click', () => {
-    const q = chip.dataset.q;
-    if (!q) return;
-    appendChatMsg(q, 'user');
-    setTimeout(() => appendChatMsg(answerQuestion(q), 'bot'), 180);
-  });
-});
-
-if (chatForm && chatInput) {
-  chatForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const q = chatInput.value.trim();
-    if (!q) return;
-    chatInput.value = '';
-    appendChatMsg(q, 'user');
-    setTimeout(() => appendChatMsg(answerQuestion(q), 'bot'), 180);
-  });
-}
-
-// Experimental Client-Side RAG + Optional Groq (Llama 3.1) Layer
-const RAG_CORPUS = [
-  {
-    id: 'MDTC Case',
-    text: 'At Stratzi.ai (Jun 2026-Present), Sahil Jain is AI Associate Product Manager. He shipped the MDTC conversational AI booking assistant for Maharashtra Tourism across 60+ properties, cutting completion from 7 steps to 3 (350+ bookings/month) and mapping user intent across 4 integrated backend systems (property, availability, reservation, booking).',
-    tags: ['mdtc', 'stratzi', 'tourism', 'maharashtra', 'booking', '7', '3', 'conversational', 'api'],
-  },
-  {
-    id: 'InsureTech CRM',
-    text: 'At Stratzi.ai, Sahil scoped lead management, customer tracking, and workflow automation for an InsureTech CRM, translating stakeholder requirements into structured product specs and PRDs.',
-    tags: ['insuretech', 'crm', 'stratzi', 'lead', 'automation', 'prd'],
-  },
-  {
-    id: 'Nerve Solutions',
-    text: 'At Nerve Solutions (Sep 2024-Apr 2026), Sahil was Product Associate in B2B FinTech & Capital Markets. He owned the Enterprise AUM & Risk Dashboard redesign (-40% ops response time), re-engineered onboarding for 10+ enterprise clients (-30% time-to-go-live), and cut support tickets by 20% via self-serve paths and structured RCA across MTM P&L, margin utilization, and compliance alerts.',
-    tags: ['nerve', 'aum', 'risk', 'capital', 'markets', 'mtm', 'margin', 'onboarding', 'support', 'tickets', '40', '30', '20'],
-  },
-  {
-    id: 'CardIQ',
-    text: 'CardIQ (ai-card-recommender.vercel.app) is a live AI credit card recommendation engine covering 50+ cards across 15+ issuers. It uses a deterministic-first hybrid architecture (Rules Engine + Vector RAG + LLM) so fee, reward, and eligibility math never hallucinates.',
-    tags: ['cardiq', 'credit', 'card', 'rag', 'llm', 'rules', 'deterministic', 'hallucination', 'vector'],
-  },
-  {
-    id: 'DerivAI',
-    text: 'DerivAI (builder-stratgey.vercel.app) is a live AI options strategy builder for Indian derivatives generating risk-defined vertical spreads and hedges calibrated to position sizing, breakeven, max profit/loss, and capital constraints.',
-    tags: ['derivai', 'options', 'derivatives', 'strategy', 'hedge', 'risk', 'spread'],
-  },
-  {
-    id: 'IPO Intelligence',
-    text: 'IPO Intelligence (ipo-trackers.vercel.app) is a live retail investment analytics platform integrating NSE/BSE subscription data, GMP signals, and sentiment scoring with serverless caching.',
-    tags: ['ipo', 'nse', 'bse', 'gmp', 'retail', 'analytics', 'serverless'],
-  },
-  {
-    id: 'Solytics Partners',
-    text: 'At Solytics Partners (Aug 2023-May 2024), Sahil was IT Security & DevOps Intern, building Bash/PowerShell automation (-40% manual effort) and provisioning AWS infrastructure via Terraform (+15% hybrid uptime).',
-    tags: ['solytics', 'devops', 'security', 'terraform', 'aws', 'bash'],
-  },
-  {
-    id: 'Skills & Education',
-    text: 'Skills: Product Discovery, PRDs, Roadmapping, SQL, Funnel Analysis, A/B Testing, REST APIs, Real-Time Pipelines, LLMs/RAG/Vector Search, AWS/Azure (AZ-900), JIRA, Confluence. Education: MCA at VIT Chennai (2022-2024, GPA 7.94/10), B.Sc. IT at NM College, University of Mumbai (2019-2022, CGPA 8.45/10).',
-    tags: ['skill', 'sql', 'ab', 'a/b', 'prd', 'jira', 'education', 'mca', 'vit', 'mumbai', 'azure', 'az-900'],
-  },
-  {
-    id: 'Availability & Contact',
-    text: 'Sahil Jain is based in Mumbai and open to Bengaluru (hybrid/onsite) or Remote (India) for APM, PM, and AI PM roles. Notice period: 30 days. Email: jainsahil676@gmail.com | Phone: +91 8268861540 | GitHub: github.com/sahil23032001.',
-    tags: ['location', 'bengaluru', 'bangalore', 'mumbai', 'remote', 'notice', 'ctc', 'available', 'availability', 'contact', 'email', 'phone', 'github'],
-  },
-];
-
-const RAG_STOPWORDS = new Set(['what', 'is', 'sahil', 'sahils', 'the', 'and', 'for', 'about', 'you', 'your', 'with', 'how', 'does', 'tell', 'me', 'experience']);
-
-function retrieveRagChunks(query, topK = 3) {
-  const tokens = query
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter((t) => t.length > 1 && !RAG_STOPWORDS.has(t));
-  const scored = RAG_CORPUS.map((chunk) => {
-    let score = 0;
-    const hay = `${chunk.id} ${chunk.text}`.toLowerCase();
-    for (const t of tokens) {
-      if (chunk.tags.some((tag) => tag.includes(t) || t.includes(tag))) score += 3;
-      if (hay.includes(t)) score += 1;
-    }
-    return { chunk, score };
-  })
-    .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, topK);
-
-  return scored.map((x) => x.chunk);
-}
-
-const groqToggleBtn = document.getElementById('chat-groq-toggle');
-const groqBar = document.getElementById('chat-groq-bar');
-const groqKeyInput = document.getElementById('groq-key-input');
-const groqSaveBtn = document.getElementById('groq-save-btn');
-const chatModeLabel = document.getElementById('chat-mode-label');
-
-let groqApiKey = sessionStorage.getItem('sj-groq-key') || '';
-
-function updateGroqUi() {
-  const active = Boolean(groqApiKey);
-  if (groqToggleBtn) groqToggleBtn.classList.toggle('active', active);
-  if (chatModeLabel) {
-    chatModeLabel.textContent = active
-      ? '⚡ Groq Llama 3.1 + Client RAG'
-      : 'Local RAG · Deterministic ($0/mo)';
-  }
-}
-updateGroqUi();
-
-if (groqToggleBtn && groqBar) {
-  groqToggleBtn.addEventListener('click', () => {
-    groqBar.hidden = !groqBar.hidden;
-    if (!groqBar.hidden && groqKeyInput) groqKeyInput.focus();
-  });
-}
-
-if (groqSaveBtn && groqKeyInput) {
-  groqSaveBtn.addEventListener('click', () => {
-    const val = groqKeyInput.value.trim();
-    groqApiKey = val;
-    if (val) sessionStorage.setItem('sj-groq-key', val);
-    else sessionStorage.removeItem('sj-groq-key');
-    if (groqBar) groqBar.hidden = true;
-    updateGroqUi();
-  });
-}
-
-function appendRagMessage(text, sources, modeTag) {
-  if (!chatMessages) return;
-  const div = document.createElement('div');
-  div.className = 'chat-msg bot';
-  div.textContent = text;
-  if (sources && sources.length > 0) {
+  if (sources.length) {
     const src = document.createElement('div');
     src.className = 'chat-sources';
-    src.textContent = `${modeTag} · Sources: ${sources.map((s) => s.id).join(', ')}`;
+    src.textContent = `Deterministic RAG · Sources: ${sources.map((s) => s.id).join(', ')}`;
     div.appendChild(src);
   }
-  chatMessages.appendChild(div);
-  chatMessages.scrollTop = chatMessages.scrollHeight;
+  chatMsgs.appendChild(div);
+  chatMsgs.scrollTop = chatMsgs.scrollHeight;
 }
 
-function handleChatQuery(query) {
-  const q = query.trim().toLowerCase();
-  if (/^(hi|hello|hey|yo|hola)\b/.test(q)) {
-    appendRagMessage(
-      'Hey! Ask me about Sahil’s PM experience (Stratzi.ai, Nerve Solutions), live builds (CardIQ, DerivAI, IPO Intelligence), or skills & availability.',
-      [],
-      'Deterministic RAG'
-    );
+function answerChat(q) {
+  if (/^(hi|hello|hey)\b/i.test(q.trim())) {
+    appendMsg('Hey! Ask me about Sahil’s PM work (Stratzi.ai, Nerve Solutions), live builds (CardIQ, DerivAI, IPO Intelligence), or availability.', 'bot');
     return;
   }
-
-  const chunks = retrieveRagChunks(query, 3);
-  if (chunks.length > 0) {
-    const reply =
-      chunks.length > 1 && /\b(all|projects|builds|experience|roles|compare|summary)\b/.test(q)
-        ? `${chunks[0].text} Also: ${chunks[1].text}`
-        : chunks[0].text;
-    appendRagMessage(reply, chunks, 'Deterministic RAG');
-  } else {
-    appendRagMessage(
-      'I only answer from Sahil’s verified profile so I never guess! Try asking about MDTC (Stratzi.ai), Nerve Solutions, CardIQ, DerivAI, IPO Intelligence, skills, or availability — or email jainsahil676@gmail.com.',
-      [],
-      'Deterministic RAG'
-    );
-  }
+  const chunks = retrieveChunks(q, 3);
+  if (chunks.length) appendMsg(chunks[0].text, 'bot', chunks);
+  else appendMsg('I only answer from Sahil’s verified profile! Try asking about MDTC, Nerve Solutions, CardIQ, DerivAI, SQL, or availability.', 'bot');
 }
 
-// Rebind chips and form to use RAG + optional Groq pipeline
-document.querySelectorAll('.chat-chip').forEach((chip) => {
-  const clone = chip.cloneNode(true);
-  chip.parentNode.replaceChild(clone, chip);
-  clone.addEventListener('click', () => {
-    const q = clone.dataset.q;
-    if (!q) return;
-    appendChatMsg(q, 'user');
-    handleChatQuery(q);
-  });
+document.querySelectorAll('.chat-chip').forEach((c) => c.addEventListener('click', () => {
+  const q = c.dataset.q;
+  appendMsg(q, 'user');
+  setTimeout(() => answerChat(q), 140);
+}));
+
+document.getElementById('chat-form')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = document.getElementById('chat-input');
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  appendMsg(q, 'user');
+  setTimeout(() => answerChat(q), 140);
 });
 
-if (chatForm && chatInput) {
-  const newForm = chatForm.cloneNode(true);
-  chatForm.parentNode.replaceChild(newForm, chatForm);
-  const newInput = newForm.querySelector('#chat-input');
-  newForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const q = newInput.value.trim();
-    if (!q) return;
-    newInput.value = '';
-    appendChatMsg(q, 'user');
-    handleChatQuery(q);
-  });
-}
+document.getElementById('year').textContent = String(new Date().getFullYear());
