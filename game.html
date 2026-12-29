@@ -68,7 +68,10 @@
           <span class="mono-label" id="wr-week-label">MEETING 1 OF 4</span>
           <strong class="wr-arr-ticker" id="wr-val-ticker">Valuation: $1.20M · Score: 550</strong>
         </div>
-        <button type="button" class="cmd-pill" id="wr-restart-btn">↻ Restart</button>
+        <div class="workflow-controls">
+          <button type="button" class="cmd-pill" id="wr-ai-challenge-btn" title="Generate a brand-new challenge with Groq AI">⚡ AI Challenge</button>
+          <button type="button" class="cmd-pill" id="wr-restart-btn">↻ Restart</button>
+        </div>
       </div>
 
       <!-- 4 Meters -->
@@ -198,6 +201,6 @@
   </main>
 
   <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
-  <script src="game.js?v=30"></script>
+  <script src="game.js?v=31"></script>
 </body>
 </html>
