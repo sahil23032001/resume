@@ -1133,3 +1133,82 @@ document.getElementById('game-share-btn')?.addEventListener('click', async () =>
 
   renderWeek();
 })();
+
+// Confetti Burst + Character Reaction Popups + Keyboard Play (1/2/3)
+function launchConfetti() {
+  const c = document.createElement('canvas');
+  c.className = 'confetti-canvas';
+  c.width = window.innerWidth;
+  c.height = window.innerHeight;
+  document.body.appendChild(c);
+  const ctx = c.getContext('2d');
+  const colors = ['#60a5fa', '#22c55e', '#f59e0b', '#ec4899', '#a78bfa'];
+  const pieces = Array.from({ length: 70 }, () => ({
+    x: Math.random() * c.width,
+    y: -20 - Math.random() * 120,
+    vx: (Math.random() - 0.5) * 4,
+    vy: 3 + Math.random() * 4,
+    size: 5 + Math.random() * 5,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    rot: Math.random() * Math.PI,
+  }));
+  let frames = 0;
+  function tick() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    pieces.forEach((p) => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += 0.08;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      ctx.restore();
+    });
+    frames += 1;
+    if (frames < 110) requestAnimationFrame(tick);
+    else c.remove();
+  }
+  requestAnimationFrame(tick);
+}
+
+// Hook character reaction badges & confetti into PM Simulator
+(() => {
+  const simVerdict = document.getElementById('sim-verdict');
+  const simStage = document.getElementById('sim-stage');
+  const conflictMsgs = [...document.querySelectorAll('#sim-conflict .conflict-msg')];
+  if (!simVerdict || !simStage) return;
+
+  const obs = new MutationObserver(() => {
+    if (!simVerdict.hidden) {
+      const rank = document.getElementById('sim-rank')?.textContent || '';
+      if (!rank.includes('FAILED')) launchConfetti();
+      else {
+        document.getElementById('pm-game')?.classList.add('is-shaking');
+        setTimeout(() => document.getElementById('pm-game')?.classList.remove('is-shaking'), 400);
+      }
+    }
+  });
+  obs.observe(simVerdict, { attributes: true, attributeFilter: ['hidden'] });
+
+  document.querySelectorAll('[data-sim-pick]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      conflictMsgs.forEach((m, i) => {
+        m.querySelector('.char-react')?.remove();
+        const badge = document.createElement('span');
+        badge.className = 'char-react';
+        badge.textContent = i === 0 ? '👀 Watching...' : '⚡ Reacting!';
+        m.appendChild(badge);
+        setTimeout(() => badge.remove(), 1100);
+      });
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (document.activeElement?.tagName === 'INPUT') return;
+    if (e.key === '1' || e.key === '2' || e.key === '3') {
+      document.querySelector(`[data-sim-pick="${Number(e.key) - 1}"]`)?.click();
+    }
+  });
+})();
