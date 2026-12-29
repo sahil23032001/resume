@@ -1,0 +1,12 @@
+{
+  "name": "sahil-pm-groq-backend",
+  "version": "1.0.0",
+  "description": "Lightweight zero-dependency Groq proxy for Sahil Jain's PM Simulator and RAG Assistant (Render / Railway ready)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
