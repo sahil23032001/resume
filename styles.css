@@ -667,3 +667,108 @@ body {
   .sim-meters { grid-template-columns: repeat(2, 1fr); }
   .sim-choices { grid-template-columns: 1fr; }
 }
+
+/* People Conflict Thread & Decision Board Animations */
+.sim-groq-bar { margin-bottom: 0.85rem; border-radius: 10px; border: 1px solid var(--border); }
+
+.conflict-thread {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.conflict-msg {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.75rem 0.85rem;
+  animation: slideInCard 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.conflict-msg.right { animation-delay: 0.1s; }
+
+@keyframes slideInCard {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.c-avatar {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.c-avatar.alt {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+}
+
+.conflict-msg strong { display: block; font-size: 0.78rem; margin-bottom: 0.15rem; }
+.conflict-msg p { font-size: 0.81rem; color: var(--ink-2); margin: 0; line-height: 1.45; }
+
+.sim-delta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.85rem;
+  animation: slideInCard 0.25s ease both;
+}
+.sim-delta-strip[hidden] { display: none; }
+
+.delta-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.delta-chip.pos { color: #22c55e; border-color: rgba(34, 197, 94, 0.35); }
+.delta-chip.neg { color: #ef4444; border-color: rgba(239, 68, 68, 0.35); }
+
+.sim-custom-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.sim-custom-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.52rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.82rem;
+}
+
+.sim-custom-form button {
+  padding: 0.52rem 0.9rem;
+  border-radius: 8px;
+  border: 0;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 860px) {
+  .conflict-thread { grid-template-columns: 1fr; }
+}
