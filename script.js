@@ -473,3 +473,131 @@ if (wfRunBtn) {
     wfRunBtn.disabled = false;
   });
 }
+
+// Playable PM Sprint Mini-Game
+const GAME_ROUNDS = [
+  {
+    prompt: 'Your AI credit card bot hallucinates 12% of lounge rules. Engineering wants 3 days to add a deterministic rules filter.',
+    choices: [
+      ['Gate with Deterministic Rules', 'Delay 3 days · 0% hallucinated math'],
+      ['Ship Pure LLM Today', 'Zero delay · Add a small disclaimer'],
+    ],
+    best: 0,
+    winMsg: '✓ Spot on — in fintech, one wrong fee destroys user trust (CardIQ uses Rules + RAG).',
+    missMsg: '⚠ Disclaimers don’t save trust when financial math is wrong. Rules-first wins.',
+  },
+  {
+    prompt: 'Travelers abandon your 7-page booking site at Step 4 (Room Selection). What’s your highest-leverage move?',
+    choices: [
+      ['Add an AI FAQ Chatbot Widget', 'Keep the 7-page form intact'],
+      ['Collapse to 3 Guided Steps', 'Intent → Live Match → Confirm'],
+    ],
+    best: 1,
+    winMsg: '✓ Exactly — cutting 7 steps to 3 drove 350+ monthly bookings for MDTC.',
+    missMsg: '⚠ Adding a chatbot on top of a broken funnel just adds another step.',
+  },
+  {
+    prompt: 'Support tickets jumped 25% after an enterprise launch. How do you reclaim engineering bandwidth?',
+    choices: [
+      ['Self-Serve Paths + Structured RCA', 'Fix root causes & automate triage'],
+      ['Hire 2 More Support Agents', 'Keep shipping new features only'],
+    ],
+    best: 0,
+    winMsg: '✓ Nailed it — structured RCA + self-serve cut Nerve Solutions tickets by 20%.',
+    missMsg: '⚠ Scaling headcount without fixing root causes compounds tech & ops debt.',
+  },
+  {
+    prompt: 'A retail trader asks DerivAI for a high-leverage naked option. How should the strategy builder respond?',
+    choices: [
+      ['Show Undefined-Risk Naked Call', 'Maximize theoretical upside'],
+      ['Default to Risk-Defined Spread', 'Cap max loss to account size'],
+    ],
+    best: 1,
+    winMsg: '✓ Smart call — risk-defined spreads & capital constraints keep retail traders in the game.',
+    missMsg: '⚠ Undefined-risk setups blow up retail accounts fast. Guardrails first.',
+  },
+];
+
+let gRound = 0;
+let gScore = 0;
+let gHistory = [];
+let gLocked = false;
+
+const gHud = document.getElementById('game-hud');
+const gPrompt = document.getElementById('game-prompt');
+const gChoices = document.getElementById('game-choices');
+const gResult = document.getElementById('game-result');
+const gFeedback = document.getElementById('game-feedback');
+const gDots = [...document.querySelectorAll('#game-dots .g-dot')];
+
+function renderGameRound() {
+  const r = GAME_ROUNDS[gRound];
+  if (!r) return;
+  if (gHud) gHud.textContent = `ROUND ${gRound + 1}/4 · SCORE ${gScore}`;
+  if (gPrompt) gPrompt.textContent = r.prompt;
+  document.getElementById('choice-a-title').textContent = r.choices[0][0];
+  document.getElementById('choice-a-sub').textContent = r.choices[0][1];
+  document.getElementById('choice-b-title').textContent = r.choices[1][0];
+  document.getElementById('choice-b-sub').textContent = r.choices[1][1];
+  gDots.forEach((d, idx) => {
+    d.className = 'g-dot';
+    if (gHistory[idx] === true) d.classList.add('win');
+    else if (gHistory[idx] === false) d.classList.add('miss');
+    else if (idx === gRound) d.classList.add('current');
+  });
+}
+
+function finishGame() {
+  if (gChoices) gChoices.hidden = true;
+  if (gResult) gResult.hidden = false;
+  if (gHud) gHud.textContent = `COMPLETED · SCORE ${gScore}/4`;
+  const arch = gScore === 4 ? 'PRINCIPAL PRODUCT SENSE' : gScore >= 2 ? 'SHIP-FIRST BUILDER' : 'CHAOS AGENT';
+  const title = gScore === 4 ? '4/4 — Principal Product Sense' : `${gScore}/4 — ${arch}`;
+  document.getElementById('game-archetype').textContent = arch;
+  document.getElementById('game-verdict-title').textContent = title;
+  document.getElementById('game-verdict-sub').textContent =
+    gScore === 4
+      ? 'You think just like Sahil: deterministic guardrails, ruthless funnel cuts, and root-cause fixes.'
+      : 'Good instincts — replay to see how Sahil’s shipped playbooks handle every trade-off.';
+}
+
+document.querySelectorAll('.game-choice').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (gLocked) return;
+    gLocked = true;
+    const pick = Number(btn.dataset.pick);
+    const r = GAME_ROUNDS[gRound];
+    const isWin = pick === r.best;
+    if (isWin) gScore += 1;
+    gHistory.push(isWin);
+    if (gFeedback) gFeedback.textContent = isWin ? r.winMsg : r.missMsg;
+    playTick(isWin ? 740 : 320, 0.05);
+    gDots[gRound]?.classList.add(isWin ? 'win' : 'miss');
+
+    setTimeout(() => {
+      gRound += 1;
+      gLocked = false;
+      if (gRound < GAME_ROUNDS.length) renderGameRound();
+      else finishGame();
+    }, 950);
+  });
+});
+
+document.getElementById('game-retry-btn')?.addEventListener('click', () => {
+  gRound = 0;
+  gScore = 0;
+  gHistory = [];
+  if (gResult) gResult.hidden = true;
+  if (gChoices) gChoices.hidden = false;
+  if (gFeedback) gFeedback.textContent = 'Pick the call you’d make as PM — see how your product sense compares.';
+  playTick(600);
+  renderGameRound();
+});
+
+document.getElementById('game-share-btn')?.addEventListener('click', async () => {
+  const grid = gHistory.map((w) => (w ? '🟩' : '🟨')).join('');
+  const txt = `Sahil Jain's PM Sprint: ${gScore}/4 ${grid}\nPlay at https://sahiljain23.netlify.app/#pm-game`;
+  try { await navigator.clipboard.writeText(txt); } catch {}
+  playTick(760);
+  showToast('Copied Wordle-style PM score!');
+});
