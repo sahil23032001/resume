@@ -89,11 +89,11 @@
     const d = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(d.error || 'No answer'); e.status = r.status; throw e; } return d;
   }
   async function wake() {
-    const scripted = 'Scripted room: the five are working from notes';
+    const scripted = 'The AI is asleep. Every episode still works.';
     if (PREVIEW) return say(scripted);
     say('Waking the AI up. You can start without it.');
     try { const r = await fetch(BACKEND + '/health', { signal: AbortSignal.timeout(70000) }); const d = await r.json(); live = Boolean(d.room); } catch { live = false; }
-    say(live ? 'Live room: AI is playing the five people' : scripted);
+    say(live ? 'Live: AI answers whatever you type' : scripted);
   }
 
   /* ---------- running a scene ---------- */
@@ -107,17 +107,22 @@
   async function walkIn(order, gap = 420, hurry = 1) { const all = []; for (const id of order) { all.push(stage.enter(id, { hurry })); all[all.length - 1].catch(() => {}); await stage.wait(gap); } await Promise.all(all); }
 
   /* ---------- home ---------- */
-  let shelf = 'office';
+  let shelf = 'lalaji';
   function home() {
     mode = 'home'; toTop();
     const list = SCENARIOS.filter((s) => (s.season || 'office') === shelf), next = list.find((s) => !save.done[s.id]) || list[0], played = Object.keys(save.done).length;
     const tab_ = (k, t) => h('button', { type: 'button', 'aria-pressed': String(shelf === k), on: { click: () => { shelf = k; home(); } } }, t);
-    const special = shelf === 'lalaji' ? ['Ask Lalaji for leave', 'Or for work from home, a comp-off or a raise. He argues back.', () => window.AskLalaji.open(kit)] : ['A brand new story', 'Pick a world. The AI writes a meeting nobody has played before.', writer];
+    const tabs = h('div', { class: 'chips shelf', role: 'group', 'aria-label': 'Choose a game' }, tab_('lalaji', 'Lalaji Pro Max'), tab_('office', 'The full boardroom'));
+    if (shelf === 'lalaji') {
+      show(...window.LalajiMain.home(kit, tabs).filter(Boolean));
+      return scene((ok) => { stage.showClock = false; stage.seatAll(); stage.player.here = false; return window.LalajiMain.banter(stage, ok); });
+    }
+    const special = ['A brand new story', 'Pick a world. The AI writes a meeting nobody has played before.', writer];
     show(
       h('div', { class: 'hello' },
         h('div', null, h('h1', null, 'Read the room'), h('p', null, 'You\'re the product manager. Five people want five different things, and you have 45 minutes. Being right isn\'t enough. You need three hands in the air.')),
         h('button', { class: 'go', on: { click: () => start(next) } }, played ? 'Next meeting' : 'Take the empty chair')),
-      h('div', { class: 'chips shelf', role: 'group', 'aria-label': 'Choose a set of meetings' }, tab_('office', 'Product trouble'), tab_('lalaji', 'Lalaji Pro Max')),
+      tabs,
       h('ul', { class: 'invites' }, h('li', null, h('button', { class: 'invite ai', on: { click: special[2] } }, h('strong', null, special[0]), h('span', null, special[1]))), list.map((s) => { const d = save.done[s.id]; return h('li', null, h('button', { class: 'invite', on: { click: () => start(s) } }, h('strong', null, s.title), h('span', null, s.invite), d && h('em', null, `Last time: ${d.type}`))); })));
     scene(async (ok) => {
       stage.showClock = false; stage.writeBoard('Read the room'); stage.player.here = false;
@@ -311,7 +316,7 @@
     d.onclose = () => { if (recording) recording(); }; d.showModal();
   }
 
-  const kit = { h, show, focus, home, toTop, play, scene, stage, post, sound, saveFile, live: () => live, mode: (m) => { mode = m; }, confetti: () => { if (!calm) stage.confetti(); },
+  const kit = { start: (id) => start(SCENARIOS.find((s) => s.id === id)), h, show, focus, home, toTop, play, scene, stage, post, sound, saveFile, live: () => live, mode: (m) => { mode = m; }, confetti: () => { if (!calm) stage.confetti(); },
     crowd: (mood, emote) => ORDER.forEach((p) => { stage.people[p].mood = mood; stage.people[p].lookTo = 0; if (emote) stage.emote(p, emote, 2); }) };
 
   // Hooks for the render script and tests.

@@ -153,7 +153,13 @@ summary { cursor: pointer; min-height: 44px; display: list-item; padding: 8px 0;
 .write textarea { flex: 1; }
 .playing .write { flex-direction: row; }
 
+.eps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.ep { width: 100%; min-height: 48px; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; border: 0; border-radius: 2px; background: var(--paper); color: var(--ink); font: 700 18px/1.2 var(--hand); }
+.ep:hover, .ep.ai { background: var(--marker); }
+.ep em { flex: none; font: 600 13px/1.3 var(--ui); }
+
 @media (max-width: 899px) {
+  .eps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .invites { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .moves { display: block; }
   .moves > div:not(.tabs), .moves > form { display: none; }
@@ -176,6 +182,8 @@ summary { cursor: pointer; min-height: 44px; display: list-item; padding: 8px 0;
   .invites { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -14px; padding: 4px 14px 10px; }
   .invites li { flex: 0 0 74%; scroll-snap-align: center; }
   .write { flex-direction: column; }
+  .ep { font-size: 16px; padding: 6px 10px; min-height: 46px; } .ep em { display: none; }
+  .eps { grid-template-columns: none; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-auto-columns: 44%; overflow-x: auto; margin-inline: -14px; padding: 2px 14px 8px; }
   .wait h2 { font-size: 23px; }
   .person { border-left-width: 8px; padding-inline: 9px; } .person b, .proof b { font-size: 15px; line-height: 1.25; display: block; }
   .choose { grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 6px 0 8px; } .choice { padding: 6px 12px; gap: 0; } .choice strong { font-size: 16px; } .read { font-size: 13px; gap: 0 9px; }

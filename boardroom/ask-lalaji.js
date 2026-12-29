@@ -155,5 +155,5 @@
     d.showModal();
   }
 
-  window.AskLalaji = { open, CASES, step, read, NEED, CHANCES };
+  window.AskLalaji = { share: (kit, name, title, how, quote) => { K = kit; c = { name }; share(title, how, quote); }, open, CASES, step, read, NEED, CHANCES };
 })();
