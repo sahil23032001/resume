@@ -873,11 +873,22 @@ document.getElementById('game-share-btn')?.addEventListener('click', async () =>
     },
   ];
 
+  const CHAR_SVGS = {
+    MG: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="30" r="16" fill="#60a5fa" fill-opacity="0.18"/><path d="M16 26 C18 12, 46 12, 48 26" stroke="#60a5fa"/><circle cx="26" cy="29" r="1.8" fill="currentColor"/><circle cx="38" cy="29" r="1.8" fill="currentColor"/><path d="M26 36 Q32 41 38 36"/><path d="M46 16 L54 10 M52 18 L57 16" stroke="#f59e0b"/></svg>`,
+    AK: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="31" r="16" fill="#22c55e" fill-opacity="0.16"/><rect x="21" y="25" width="9" height="7" rx="2" stroke="#22c55e"/><rect x="34" y="25" width="9" height="7" rx="2" stroke="#22c55e"/><path d="M30 28 H34"/><path d="M27 38 H37"/><path d="M15 24 Q12 31 15 37 M49 24 Q52 31 49 37" stroke="#22c55e"/></svg>`,
+    RD: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="30" r="16" fill="#ec4899" fill-opacity="0.16"/><path d="M16 28 C18 14, 46 14, 48 28 C52 34, 48 40, 46 40" stroke="#ec4899"/><circle cx="26" cy="29" r="1.8" fill="currentColor"/><circle cx="38" cy="29" r="1.8" fill="currentColor"/><path d="M27 36 Q32 40 37 36"/><path d="M12 16 L18 20 M14 12 L19 16" stroke="#ec4899"/></svg>`,
+    KM: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="31" r="16" fill="#f59e0b" fill-opacity="0.16"/><path d="M18 22 L24 14 L32 20 L40 14 L46 22" stroke="#f59e0b"/><circle cx="26" cy="30" r="1.8" fill="currentColor"/><circle cx="38" cy="30" r="1.8" fill="currentColor"/><path d="M26 38 Q32 35 38 38"/></svg>`,
+    VC: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="31" r="16" fill="#a78bfa" fill-opacity="0.16"/><path d="M14 29 C14 15, 50 15, 50 29" stroke="#a78bfa"/><circle cx="26" cy="30" r="1.8" fill="currentColor"/><circle cx="38" cy="30" r="1.8" fill="currentColor"/><path d="M27 38 Q32 36 37 38"/><path d="M48 36 L55 32 L55 40 Z" fill="#a78bfa"/></svg>`,
+    MC: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="30" r="16" fill="#ef4444" fill-opacity="0.15"/><path d="M18 24 Q32 14 46 24" stroke="#ef4444"/><circle cx="26" cy="30" r="1.8" fill="currentColor"/><circle cx="38" cy="30" r="1.8" fill="currentColor"/><path d="M26 38 H38"/><path d="M48 14 L54 14 L51 22 Z" stroke="#ef4444"/></svg>`,
+  };
+
   let week = 0;
   let metrics = { growth: 55, trust: 55, vel: 55, arr: 55 };
   let simGroqKey = sessionStorage.getItem('sj-sim-groq') || '';
   let busy = false;
 
+  const gameCard = document.getElementById('pm-game');
+  const screenBtn = document.getElementById('sim-screen-btn');
   const stage = document.getElementById('sim-stage');
   const verdict = document.getElementById('sim-verdict');
   const hud = document.getElementById('sim-hud');
@@ -889,6 +900,13 @@ document.getElementById('game-share-btn')?.addEventListener('click', async () =>
   const groqInput = document.getElementById('sim-groq-key');
   const groqSave = document.getElementById('sim-groq-save');
   if (!stage || !verdict) return;
+
+  screenBtn?.addEventListener('click', () => {
+    const isFs = gameCard?.classList.toggle('is-fullscreen');
+    if (screenBtn) screenBtn.textContent = isFs ? '✕ Exit Screen' : '⛶ Game Screen';
+    document.body.style.overflow = isFs ? 'hidden' : '';
+    playTick(640);
+  });
 
   function syncGroqBtn() {
     if (groqToggle) groqToggle.classList.toggle('active', Boolean(simGroqKey));
@@ -955,11 +973,10 @@ document.getElementById('game-share-btn')?.addEventListener('click', async () =>
     document.getElementById('sim-p1-quote').textContent = sc.p1[1];
     document.getElementById('sim-p2-name').textContent = sc.p2[0];
     document.getElementById('sim-p2-quote').textContent = sc.p2[1];
-    const avatars = conflictEl?.querySelectorAll('.c-avatar');
-    if (avatars && avatars.length >= 2) {
-      avatars[0].textContent = sc.p1[2];
-      avatars[1].textContent = sc.p2[2];
-    }
+    const p1Char = document.getElementById('sim-p1-char');
+    const p2Char = document.getElementById('sim-p2-char');
+    if (p1Char) p1Char.innerHTML = CHAR_SVGS[sc.p1[2]] || '';
+    if (p2Char) p2Char.innerHTML = CHAR_SVGS[sc.p2[2]] || '';
     // Re-trigger conflict bubble animation
     if (conflictEl) {
       conflictEl.style.display = 'none';
