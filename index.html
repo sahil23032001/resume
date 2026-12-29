@@ -14,7 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="styles.css?v=18" />
 </head>
 <body>
   <div class="ambient-mesh" aria-hidden="true"></div>
@@ -52,7 +52,7 @@
 
         <div class="hero-cta">
           <a href="#sandbox" class="btn btn-primary">Play with Live PM Lab ↓</a>
-          <a href="#pm-game" class="btn btn-secondary">Play 20s Arcade 🕹</a>
+          <a href="#pm-game" class="btn btn-secondary">Play PM Simulator 🕹</a>
           <a
             href="https://notion.so/sahiljain23/Product-Manager-2f92523f58b2803db867d30b392f179a"
             target="_blank"
@@ -185,37 +185,86 @@
           </div>
         </article>
 
-        <!-- Bento 0B: Experimental 60fps Canvas Multi-Hat PM Game -->
+        <!-- Bento 0B: PM Simulator Game (Survive the Quarter) -->
         <article class="spotlight-card bento-wide game-card" id="pm-game">
           <div class="workflow-top">
             <div>
               <div class="card-head">
-                <span class="tag-pill live"><span class="live-dot"></span>Multi-Hat Arcade · 60fps Canvas</span>
-                <span class="mono-label" id="arcade-hud">30s · PRODUCT 0 · SYSTEMS 0 · DESIGN 0</span>
+                <span class="tag-pill live"><span class="live-dot"></span>PM Simulator · 4-Week Quarter</span>
+                <span class="mono-label" id="sim-hud">WEEK 1 / 4 · INCOMING SLACK</span>
               </div>
-              <h3 class="bento-title">PM Multi-Hat: Switch Hats to Ship</h3>
+              <h3 class="bento-title">PM Simulator: Survive the Quarter</h3>
               <p class="bento-desc">
-                Move with mouse/touch or <strong>← →</strong>, and switch hats with <strong>1 / 2 / 3</strong> (or click):
-                <strong>1 Product</strong> catches Users (blue), <strong>2 Systems</strong> fixes API Bugs (green), <strong>3 Design</strong> cuts UX Friction (amber).
+                Balance <strong>Growth</strong>, <strong>Trust</strong>, <strong>Velocity</strong>, and <strong>ARR</strong> across 4 weeks of real product crises. If any meter hits 0%, you're out.
               </p>
             </div>
-            <div class="workflow-controls">
-              <div class="seg-control" role="tablist" aria-label="Switch PM Hat">
-                <button type="button" class="seg-btn active" data-hat="product" aria-selected="true">[1] 🧭 Product</button>
-                <button type="button" class="seg-btn" data-hat="systems" aria-selected="false">[2] ⚙️ Systems</button>
-                <button type="button" class="seg-btn" data-hat="design" aria-selected="false">[3] 🎨 Design</button>
-              </div>
-              <button type="button" class="btn btn-primary wf-run-btn" id="arcade-start-btn">▶ Start 30s Sprint</button>
-              <button type="button" class="btn btn-secondary wf-run-btn" id="arcade-share-btn" hidden>Copy Score</button>
+            <button type="button" class="btn btn-secondary wf-run-btn" id="sim-reset-btn">↻ Restart Quarter</button>
+          </div>
+
+          <!-- 4 Live Product Meters -->
+          <div class="sim-meters" aria-label="Product health meters">
+            <div class="sim-meter">
+              <div class="sim-meter-head"><span>📈 Growth</span><strong id="m-growth-val">55%</strong></div>
+              <div class="sim-bar"><div id="m-growth-bar" style="width: 55%"></div></div>
+            </div>
+            <div class="sim-meter">
+              <div class="sim-meter-head"><span>🛡️ Trust</span><strong id="m-trust-val">55%</strong></div>
+              <div class="sim-bar"><div id="m-trust-bar" style="width: 55%"></div></div>
+            </div>
+            <div class="sim-meter">
+              <div class="sim-meter-head"><span>⚡ Velocity</span><strong id="m-vel-val">55%</strong></div>
+              <div class="sim-bar"><div id="m-vel-bar" style="width: 55%"></div></div>
+            </div>
+            <div class="sim-meter">
+              <div class="sim-meter-head"><span>💰 ARR</span><strong id="m-arr-val">55%</strong></div>
+              <div class="sim-bar"><div id="m-arr-bar" style="width: 55%"></div></div>
             </div>
           </div>
 
-          <div class="arcade-wrap">
-            <canvas id="arcade-canvas" width="960" height="250" aria-label="PM Multi-Hat playable arcade game"></canvas>
-            <div class="arcade-overlay" id="arcade-overlay">
-              <strong id="arcade-overlay-title">Wear all 3 PM hats in 30 seconds</strong>
-              <span id="arcade-overlay-sub">Press 1 (Product · Blue) · 2 (Systems · Green) · 3 (Design · Amber)</span>
+          <!-- Incoming Event Card -->
+          <div class="sim-stage" id="sim-stage">
+            <div class="sim-event">
+              <span class="mono-label" id="sim-sender">@ENG-LEAD · PAGERDUTY</span>
+              <h4 id="sim-title">AI Card Bot Hallucinating Lounge Rules</h4>
+              <p id="sim-body">
+                "12% of LLM replies invent airport lounge access. Marketing wants to launch on Product Hunt tomorrow morning. What's the call?"
+              </p>
             </div>
+
+            <div class="sim-choices" id="sim-choices">
+              <button type="button" class="sim-choice" data-sim-pick="0">
+                <span class="wf-badge">🧭 PRODUCT HAT</span>
+                <strong id="sim-c0-title">Ship with Beta Disclaimer</strong>
+                <small id="sim-c0-hint">Fast launch · Risk user trust</small>
+              </button>
+              <button type="button" class="sim-choice" data-sim-pick="1">
+                <span class="wf-badge">⚙️ SYSTEMS HAT</span>
+                <strong id="sim-c1-title">Gate with Deterministic Rules</strong>
+                <small id="sim-c1-hint">Delay 3 days · Zero hallucinations</small>
+              </button>
+              <button type="button" class="sim-choice" data-sim-pick="2">
+                <span class="wf-badge">🎨 DESIGN HAT</span>
+                <strong id="sim-c2-title">Show Source Citations + Fallback</strong>
+                <small id="sim-c2-hint">Transparent UI · Moderate effort</small>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quarter Verdict -->
+          <div class="sim-verdict" id="sim-verdict" hidden>
+            <div>
+              <span class="mono-label" id="sim-rank">QUARTER COMPLETE</span>
+              <h4 id="sim-verdict-title">Principal PM — Balanced &amp; Shipped</h4>
+              <p id="sim-verdict-sub">All 4 product pillars healthy at quarter end.</p>
+            </div>
+            <div class="workflow-controls">
+              <button type="button" class="btn btn-primary wf-run-btn" id="sim-share-btn">Copy Quarter Report</button>
+              <button type="button" class="btn btn-secondary wf-run-btn" id="sim-again-btn">New Quarter ↻</button>
+            </div>
+          </div>
+
+          <div class="wf-log" id="sim-log" aria-live="polite">
+            Week 1 — Make your call to see how the product metrics react.
           </div>
         </article>
 
@@ -536,6 +585,6 @@
     </form>
   </aside>
 
-  <script src="script.js?v=17"></script>
+  <script src="script.js?v=18"></script>
 </body>
 </html>
