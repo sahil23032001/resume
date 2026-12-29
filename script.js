@@ -1010,7 +1010,37 @@ document.getElementById('game-share-btn')?.addEventListener('click', async () =>
     }
   }
 
+  // Set your Render / Railway backend URL here after deploying portfolio/server/
+  const GROQ_BACKEND_URL = window.GROQ_BACKEND_URL || '';
+
   async function evaluateWithGroq(sc, decisionText) {
+    if (GROQ_BACKEND_URL) {
+      try {
+        const res = await fetch(`${GROQ_BACKEND_URL.replace(/\/$/, '')}/api/sim-score`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: sc.title,
+            p1: `${sc.p1[0]} says ${sc.p1[1]}`,
+            p2: `${sc.p2[0]} says ${sc.p2[1]}`,
+            decision: decisionText,
+          }),
+        });
+        if (res.ok) {
+          const parsed = await res.json();
+          return {
+            delta: {
+              growth: Number(parsed.growth) || 0,
+              trust: Number(parsed.trust) || 0,
+              vel: Number(parsed.vel) || 0,
+              arr: Number(parsed.arr) || 0,
+            },
+            log: String(parsed.log || 'Decision executed.'),
+          };
+        }
+      } catch {}
+    }
+
     if (!simGroqKey) return null;
     try {
       const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
