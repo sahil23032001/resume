@@ -110,7 +110,7 @@
 
   function speak(text, o) {
     K.mode('busy'); g.used.push(text);
-    const ask = K.live() ? K.post('/api/lalaji', { ask: c.id, said: text, yes: g.yes, left: g.left, history: g.log.slice(-8).map((x) => x[0] + ': ' + x[1]) }, 10000).catch(() => null) : Promise.resolve(null);
+    const ask = K.live() && !(o && o[2]) ? K.post('/api/lalaji', { ask: c.id, said: text, yes: g.yes, left: g.left, history: g.log.slice(-8).map((x) => x[0] + ': ' + x[1]) }, 10000).catch(() => null) : Promise.resolve(null);
     K.show(h('div', { class: 'wait' }, h('div', null, h('h2', null, 'Lalaji is thinking'), h('p', null, 'It is mostly breathing.')), h('button', { class: 'plain', on: { click: () => K.stage.skip() } }, 'Next line')));
     K.play(async (ok) => {
       const st = K.stage; await st.say('you', text, { hold: 0.7 }); const got = await ask; if (!ok()) return;
