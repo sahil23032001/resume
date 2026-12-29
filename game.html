@@ -11,7 +11,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=29" />
+  <link rel="stylesheet" href="styles.css?v=30" />
 </head>
 <body class="war-room-body">
   <div class="ambient-mesh" aria-hidden="true"></div>
@@ -184,6 +184,10 @@
         <div><span class="mono-label">PM SCORE</span><strong id="wr-final-score">820 / 1000</strong></div>
       </div>
       <p class="wr-sub" id="wr-end-sub"></p>
+      <div class="wr-judge-box" id="wr-judge-box">
+        <span class="mono-label">⚖️ BOARD JUDGE (GROQ LLAMA 3.1)</span>
+        <p id="wr-judge-text">Reviewing your 4 decisions...</p>
+      </div>
       <div class="wr-end-stats" id="wr-end-stats"></div>
       <div class="wr-end-actions">
         <button type="button" class="btn btn-primary" id="wr-share-btn">Copy Valuation &amp; Score</button>
@@ -194,6 +198,6 @@
   </main>
 
   <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
-  <script src="game.js?v=29"></script>
+  <script src="game.js?v=30"></script>
 </body>
 </html>
