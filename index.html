@@ -14,7 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
 </head>
 <body>
   <div class="ambient-mesh" aria-hidden="true"></div>
@@ -131,6 +131,59 @@
       </div>
 
       <div class="bento-grid">
+        <!-- Bento 0: Viral Make-Style Interactive Workflow Canvas -->
+        <article class="spotlight-card bento-wide workflow-card">
+          <div class="workflow-top">
+            <div>
+              <div class="card-head">
+                <span class="tag-pill live"><span class="live-dot"></span>Interactive Architecture Canvas</span>
+                <span class="mono-label" id="wf-status">IDLE · CLICK RUN</span>
+              </div>
+              <h3 class="bento-title">Watch How My Products Execute in Real Time</h3>
+              <p class="bento-desc">
+                Switch between my shipped pipelines and hit <strong>Run Pipeline</strong> to trace every node, guardrail, and API handoff.
+              </p>
+            </div>
+            <div class="workflow-controls">
+              <div class="seg-control" role="tablist" aria-label="Select workflow pipeline">
+                <button type="button" class="seg-btn active" data-wf="cardiq" aria-selected="true">CardIQ (AI + Rules)</button>
+                <button type="button" class="seg-btn" data-wf="mdtc" aria-selected="false">MDTC (7→3 Booking)</button>
+              </div>
+              <button type="button" class="btn btn-primary wf-run-btn" id="wf-run-btn">▶ Run Pipeline</button>
+            </div>
+          </div>
+
+          <div class="wf-canvas" id="wf-canvas">
+            <div class="wf-node" data-step="0">
+              <span class="wf-badge">01 · TRIGGER</span>
+              <strong id="wf-n1-title">User Spend Query</strong>
+              <small id="wf-n1-sub">"Best dining card, ₹80k/mo"</small>
+            </div>
+            <div class="wf-wire" aria-hidden="true"><span></span></div>
+            <div class="wf-node" data-step="1">
+              <span class="wf-badge">02 · GUARDRAIL</span>
+              <strong id="wf-n2-title">Deterministic Rules</strong>
+              <small id="wf-n2-sub">50+ cards → 4 eligible</small>
+            </div>
+            <div class="wf-wire" aria-hidden="true"><span></span></div>
+            <div class="wf-node" data-step="2">
+              <span class="wf-badge">03 · RETRIEVAL</span>
+              <strong id="wf-n3-title">Vector RAG</strong>
+              <small id="wf-n3-sub">Exact caps &amp; lounge rules</small>
+            </div>
+            <div class="wf-wire" aria-hidden="true"><span></span></div>
+            <div class="wf-node" data-step="3">
+              <span class="wf-badge">04 · OUTPUT</span>
+              <strong id="wf-n4-title">Cited Recommendation</strong>
+              <small id="wf-n4-sub">0% hallucinated math</small>
+            </div>
+          </div>
+
+          <div class="wf-log" id="wf-log" aria-live="polite">
+            Ready — select a pipeline and press <strong>▶ Run Pipeline</strong>.
+          </div>
+        </article>
+
         <!-- Bento 1: MDTC Interactive Funnel -->
         <article class="spotlight-card bento-wide">
           <div class="bento-copy">
@@ -447,6 +500,6 @@
     </form>
   </aside>
 
-  <script src="script.js?v=13"></script>
+  <script src="script.js?v=14"></script>
 </body>
 </html>
