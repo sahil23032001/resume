@@ -82,6 +82,7 @@
   let state = { node: 'w1', week: 1, growth: 55, trust: 55, vel: 55, arr: 55 };
   let soundOn = true;
   let groqKey = sessionStorage.getItem('sj-wr-groq') || '';
+  const BACKEND_URL = 'https://resume-jjq6.onrender.com';
   let audioCtx = null;
 
   function tick(freq = 560, dur = 0.03) {
@@ -237,7 +238,27 @@
     let delta = c.d;
     let outText = c.out;
 
-    if (groqKey) {
+    if (BACKEND_URL) {
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/sim-score`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: n.title,
+            p1: `${n.p1[0]} says ${n.p1[1]}`,
+            p2: `${n.p2[0]} says ${n.p2[1]}`,
+            decision: c.t,
+          }),
+        });
+        if (res.ok) {
+          const p = await res.json();
+          delta = { growth: Number(p.growth) || 0, trust: Number(p.trust) || 0, vel: Number(p.vel) || 0, arr: Number(p.arr) || 0 };
+          outText = `⚡ ${p.log || c.out}`;
+        }
+      } catch {}
+    }
+
+    if (!outText.startsWith('⚡') && groqKey) {
       try {
         const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
           method: 'POST',
