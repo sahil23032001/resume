@@ -14,7 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="stylesheet" href="styles.css?v=20" />
 </head>
 <body>
   <div class="ambient-mesh" aria-hidden="true"></div>
@@ -199,6 +199,7 @@
               </p>
             </div>
             <div class="workflow-controls">
+              <button type="button" class="chat-groq-btn" id="sim-screen-btn" title="Open dedicated Game Screen">⛶ Game Screen</button>
               <button type="button" class="chat-groq-btn" id="sim-groq-toggle" title="Enable Groq LLM dynamic scoring & custom PM answers">⚡ Groq Story</button>
               <button type="button" class="btn btn-secondary wf-run-btn" id="sim-reset-btn">↻ Restart Quarter</button>
             </div>
@@ -230,20 +231,25 @@
           </div>
 
           <!-- Incoming People Conflict & Decision Board -->
-          <div class="sim-stage" id="sim-stage">
+          <div class="sim-stage doodle-board" id="sim-stage">
+            <svg class="doodle-scribble top-right" viewBox="0 0 90 48" aria-hidden="true">
+              <path d="M8 38 C 24 10, 48 10, 62 28 C 68 35, 76 18, 84 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 4"/>
+              <path d="M76 10 L85 11 L82 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
             <div class="sim-event">
               <span class="mono-label" id="sim-sender">WEEK 1 · STAKEHOLDER CONFLICT</span>
               <h4 id="sim-title">AI Card Bot Hallucinating Lounge Rules</h4>
               <div class="conflict-thread" id="sim-conflict">
                 <div class="conflict-msg left">
-                  <span class="c-avatar">MG</span>
+                  <div class="doodle-char" id="sim-p1-char" aria-hidden="true"></div>
                   <div>
                     <strong id="sim-p1-name">Maya · VP Growth</strong>
                     <p id="sim-p1-quote">"Product Hunt launch is tomorrow! Ship now with a beta tag — we need top-of-funnel momentum."</p>
                   </div>
                 </div>
+                <div class="vs-doodle" aria-hidden="true">VS</div>
                 <div class="conflict-msg right">
-                  <span class="c-avatar alt">AK</span>
+                  <div class="doodle-char" id="sim-p2-char" aria-hidden="true"></div>
                   <div>
                     <strong id="sim-p2-name">Arjun · Eng Lead</strong>
                     <p id="sim-p2-quote">"12% of LLM replies invent lounge access. Give me 3 days for a deterministic rules gate."</p>
@@ -613,6 +619,6 @@
     </form>
   </aside>
 
-  <script src="script.js?v=19"></script>
+  <script src="script.js?v=20"></script>
 </body>
 </html>
