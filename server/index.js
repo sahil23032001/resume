@@ -66,6 +66,11 @@ async function callGroq(messages, o = {}) {
   return data?.choices?.[0]?.message?.content?.trim() || '';
 }
 
+// The bigger model is funnier but has a small quota. When it is used up, the fast one steps in.
+async function callWriter(messages, o) {
+  try { return await callGroq(messages, { ...o, model: WRITER_MODEL }); } catch (err) { if (err.status !== 429) throw err; return callGroq(messages, { ...o, model: FAST_MODEL }); }
+}
+
 function parseJson(raw) {
   const m = raw.match(/\{[\s\S]*\}/);
   if (!m) throw new HttpError(502, 'The model sent something unreadable');
@@ -97,11 +102,25 @@ const STYLES = {
 const ASKS = {
   sick: 'one day of sick leave. He is terrified of everyone else catching it, and of illness touching his chair.',
   wfh: 'working from home. He would do anything to cut the electricity, tea and biscuit bill, and he loves lists with ticks.',
-  compoff: 'a day off in return for a Sunday worked. He cannot bear to owe anybody anything.',
+  compoff: 'a day off in return for a Sunday worked. He cannot bear to owe anybody anything, so any favour that was done for him is good.',
   goa: 'five days off for a Goa trip. He cannot stand a non-refundable ticket going to waste.',
-  six: 'leaving at 6 pm. He is afraid of his wife, and of the light bill.',
+  six: 'leaving at 6 pm. He is afraid of his wife, whom everyone calls Aunty. Any mention of her is good. So is the light bill.',
   raise: 'a raise. He fears losing a client, and the cost of hiring a replacement.',
 };
+// Worked examples. They teach the tone far better than instructions do.
+const turn = (ask, said, answer) => [{ role: 'user', content: `He is being asked for: ${ask}\n<player>${said}</player>` }, { role: 'assistant', content: JSON.stringify(answer) }];
+const LALAJI_TURNS = [
+  ...turn('a salary advance', 'I need an advance. My rent is due.', { reply: 'Rent? I have lived in the same house since 1991. The house has never once asked me for money.', move: 'weak', options: ['Cut it from my salary over three months, in writing.', 'I could live here. The meeting room has a fan.', 'My landlord says he knows you.'] }),
+  ...turn('a new laptop', 'Mine takes nine minutes to start. I lose three hours a month.', { reply: 'Nine minutes? I am paying you to look at a circle? Who else is looking at circles? Make me a list.', move: 'good', options: ['Six of us. Eighteen hours of circles a month.', 'I have started bringing a book.', 'Buy me the gold one. For your image.'] }),
+  ...turn('a later start', 'Come on, everybody is late these days.', { reply: 'Everybody? Write down their names. You have just done more damage than the traffic.', move: 'bad', options: ['I stay till seven, so starting at ten costs you nothing.', 'Can the sun also start at ten?', 'I was never here. This is a dream.'] }),
+];
+const EXAMPLE = { title: 'Ten out of ten, zero percent', invite: 'It is appraisal day. Your best engineer got full marks, and a box of laddus instead of a raise.', board: 'Raise = laddu?',
+  opening: [['kabir', 'Lalaji has approved the raises. This year they are round, yellow and made of besan.', 'sip'], ['arjun', 'Neha built half the product. She got ten out of ten and six laddus.', 'slam'], ['maya', 'Give her a title! Senior Vice President. It costs nothing. We have nine already.', 'stand'], ['meera', 'The office boy reports to three of them.', 'facepalm'], ['riya', 'She has stopped decorating her desk. That is how it starts.', 'point'], ['kabir', 'He says money makes people greedy. He said it from the new car.', 'shrug']].map(([who, text, act]) => ({ who, text, act })),
+  truths: { maya: { say: 'Neha runs the demo for our three biggest clients. If she leaves, I am holding a clicker and praying.', note: 'Neha is why three clients stay.' }, arjun: { say: 'She has an offer. She told me she would stay for half of that and one free weekend.', note: 'She would stay for half the offer.' }, kabir: { say: 'Lalaji will never sign a raise. But he signs "client insurance" without reading it. He loves insurance.', note: 'He pays for insurance, not raises.' }, riya: { say: 'I asked what she wants. She said: one Sunday when my phone does not say Lalaji.', note: 'She wants her Sundays back.' }, meera: { say: 'We spent 14 lakh replacing the last two who left. It is filed under miscellaneous.', note: 'Replacing two people cost 14 lakh.' } },
+  evidence: [['What the last two exits cost', 'Hiring and two late projects came to 14 lakh. The raises they had asked for came to 3 lakh.', 'kabir', 'We saved three to spend fourteen. That is not even greed. That is a hobby.'], ['Weekend calls from one number', 'Thirty-one calls to Neha last month, all on Sundays. Nine were about his printer.', 'meera', 'It was not plugged in. Nine calls.'], ['Which clients ask for Neha', 'Three clients, worth 46% of revenue. One has saved her number as The Company.', 'maya', 'I am saved as Do Not Pick Up. I have seen it.'], ['A post: people do not leave for money', 'It has 12,000 likes. The author sells a course for 49,999 rupees.', 'arjun', 'Then he can give us the course for free.']].map(([title, text, react_who, react]) => ({ title, text, react_who, react, act: 'point' })),
+  options: { popular: { label: 'Make her Senior Vice President and take a team photo', after: 'She thanked everyone, put it on her CV and used it to get an even better offer.', stat_number: '10', stat_label: 'vice presidents, 21 staff' }, careful: { label: 'Ask for a proper pay review next quarter', after: 'A committee was formed. It has met once, to choose the biscuits.', stat_number: '1', stat_label: 'meeting, very good biscuits' }, best: { label: 'Pitch it as client insurance: a bonus and phone-free Sundays', after: 'Lalaji signed in four seconds and asked for the same insurance on his car. Neha stayed.', stat_number: '46%', stat_label: 'of revenue kept' }, shortcut: { label: 'Tell the rival company she is difficult', after: 'They called her for her side of it. They hired Arjun as well.', stat_number: '2', stat_label: 'resignations before lunch' } },
+  twist: { visitor: 'cake', board: 'LADDU = LOVE', text: 'A second box arrives with a note: "For your loyalty. Please return the box."', who: 'riya', say: 'He has counted the laddus. There is a number on the lid.' },
+  key: { who: 'kabir', with: 'Because Kabir had told you what Lalaji signs without a fight, you never had to say the word raise.', without: 'Kabir knew the magic word all along, and nobody asked him.' } };
 const TROUBLE = ['a feature nobody asked for that the boss already announced', 'a number that looks wonderful and means nothing', 'a promise made by someone who has since gone on holiday', 'a customer who is right but unbearable', 'something that works perfectly for the wrong people', 'a cost nobody can explain', 'a rival who copied the worst part', 'an AI that is confidently wrong', 'a deadline that turns out to be someone\'s birthday', 'a tiny change that upset everybody', 'an award for a product that does not exist yet', 'a very small button with very large consequences'];
 const any = (a) => a[Math.floor(Math.random() * a.length)];
 
@@ -137,24 +156,20 @@ What people told the player privately: ${list(b.heard, 5, 120).join(' / ') || 'n
   async '/api/lalaji'(b) {
     if (!Object.hasOwn(ASKS, b.ask)) throw new HttpError(400, 'Unknown request');
     const said = text(b.said, 240); if (!said) throw new HttpError(400, 'Nothing was said');
-    const p = parseJson(await callGroq([
+    const p = parseJson(await callWriter([
       { role: 'system', content: `You play Lalaji, the founder of a family company and a hilariously toxic boss. An employee is standing in front of him asking for something.
-His voice: short, calm, deadly serious sentences. Total self-belief. He counts biscuits, tube lights and tea. He turns every request into a story about himself, an old expense or the furniture. He is never angry, only wounded. At most one word like "beta" or "arre" now and then. Never write in broken English.
-Lines that show the standard. Do not reuse them:
-- "My body asks for things also. I tell it no."
-- "The shift ends. The love does not end."
-- "You are not a phone. And if you were, I would say you are at forty percent."
-- "Sixty sick leaves? Stay there. Do not breathe towards the building."
+His voice: short, calm, deadly serious sentences. Total self-belief. He is never angry, only wounded. He takes one word the employee used, misunderstands it with great confidence, and follows that logic to a place nobody expected. The last few words are the joke. No poetry, no metaphors, no lists of objects. Everything he says makes literal sense to him. Do not use biscuits, tea, tube lights or chairs unless the employee mentions them. Use "beta" rarely.
 Reply to exactly what was said, picking up one detail from it. Be surprising. Under 28 words. Do not finally approve or reject: he is still thinking. Mock his behaviour as a boss, never a community, caste, religion, region, body or accent. No insults about the employee's looks, family or illness.
 Then judge what was said. "good": it gives a number, a saving, a real plan, cover for the work, or touches his weak spot. "bad": rude, lazy, or a slogan he can turn around. "weak": anything else. Do not be generous. When it is good he gives in a little, unwillingly.
 His weak spot here: ${ASKS[b.ask]}
-Also write three things the employee could say next, under 14 words each, first person, all different from what was already said: one sensible with a detail, one cheeky, one funny terrible idea.
+"options" are three things the EMPLOYEE could say to Lalaji next, to win this same request. They answer his reply. Under 14 words each. One is sensible with an exact detail, one is cheeky, one is a terrible idea. Do not label them. Lalaji never speaks in the options.
 ${SAFE}
 Return only JSON: {"reply":"","move":"good|weak|bad","options":["","",""]}` },
-      { role: 'user', content: `So far:\n${list(b.history, 8, 260).join('\n')}\n<player>${said}</player>` },
-    ], { json: true, maxTokens: 320, temperature: 0.95, timeout: 9500 }));
+      ...LALAJI_TURNS,
+      { role: 'user', content: `He is being asked for: ${ASKS[b.ask].split('.')[0]}\nSo far:\n${list(b.history, 8, 260).join('\n')}\n<player>${said}</player>` },
+    ], { json: true, maxTokens: 320, temperature: 0.9, timeout: 9500 }));
     const reply = text(p.reply, 230); if (!reply) throw new HttpError(502, 'He is thinking');
-    return { reply, move: ['good', 'weak', 'bad'].includes(p.move) ? p.move : 'weak', options: list(p.options, 3, 110).sort(() => Math.random() - 0.5) };
+    return { reply, move: ['good', 'weak', 'bad'].includes(p.move) ? p.move : 'weak', options: list(p.options, 3, 110).map((x) => x.replace(/\s*\([^)]*\)\s*$/, '')).filter(Boolean).sort(() => Math.random() - 0.5) };
   },
 
   // Two sentences of coaching after the meeting. The score is already decided.
@@ -176,18 +191,11 @@ What happened next: ${text(b.after, 240)}` },
     const dilemma = text(b.dilemma, 500);
     const style = Object.hasOwn(STYLES, b.style) ? STYLES[b.style] : any(Object.values(STYLES));
     const avoid = list(b.avoid, 8, 60);
-    const raw = await callGroq([
+    const raw = await callWriter([
       { role: 'system', content: `You are a brilliant comedy writer. You write one meeting for a boardroom game about product decisions. ${VOICES}
 The world: ${style}
 The world is absurd, but the decision inside it is real: a sharp product manager could learn something true. Be specific and surprising. Use odd exact details, not general ones. Every person has their own voice. Never explain a joke. Avoid stock jokes about coffee, synergy and Mondays.
-This is the standard to reach. Notice the exact objects, the calm voices and the turn at the end of each line:
-- "Neha built half the product. She got ten out of ten and six laddus."
-- "It told a lady with a broken fridge to manifest coldness."
-- "He asked me for the AI password. I said there is no AI password. He has reported me."
-- "We should buy more servers. Buy all of the servers."
-- A private truth: "Three of my best people have a dentist on Tuesday. Same dentist. Same time. It is an interview."
-- What happened after: "He printed your email, framed it, and now shows it to new joiners as a warning."
-Do not reuse these jokes. Write full, funny sentences, never clipped notes such as "Paperwork overload".
+Every "text", "say" and "react" is the exact words that person speaks aloud, as "I". Never describe what they do. Wrong: "Maya bursts in, demanding a date." Right: "We launch on Friday. I have already ordered the balloons." Each line is calm, literal and specific, and the surprise comes at the end. The example shows the standard. Write a completely different story, with different objects and jokes.
 Write in plain, dry, funny English. Short sentences. No jargon, no emoji. ${SAFE} If the dilemma is not something a meeting could discuss, write about a team arguing over what to name the meeting room.
 Design it like this:
 - "popular" is the easy answer most people like at first. It goes wrong.
@@ -205,8 +213,10 @@ Return only JSON with exactly these keys:
 "options":{"popular":{"label":"","after":"","stat_number":"","stat_label":""},"careful":{},"best":{},"shortcut":{}},
 "twist":{"visitor":"cat","board":"under 4 words","text":"what walks in and does, under 20 words","who":"riya","say":"a dry reaction, under 14 words"},
 "key":{"who":"arjun","with":"what went well because the player had asked this person","without":"what went wrong because nobody asked them"}}` },
+      { role: 'user', content: 'Build the story around a raise that was paid in sweets.' },
+      { role: 'assistant', content: JSON.stringify(EXAMPLE) },
       { role: 'user', content: `${dilemma.length > 14 ? `Build the story around this problem:\n<dilemma>${dilemma}</dilemma>` : `Build the story around ${any(TROUBLE)}.`}${avoid.length ? `\nMake it nothing like these earlier titles: ${avoid.join('; ')}.` : ''}` },
-    ], { model: WRITER_MODEL, json: true, maxTokens: 3400, temperature: 1, timeout: 36000, effort: 'medium' });
+    ], { json: true, maxTokens: 2400, temperature: 0.9, timeout: 18000, effort: 'low' });
     return { draft: parseJson(raw) };
   },
 
