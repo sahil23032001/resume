@@ -120,19 +120,55 @@ dialog .plain { color: var(--ink); }
 dialog .row { margin-top: 12px; }
 dialog :focus-visible { outline-color: var(--red); }
 
-@media (max-width: 900px) {
+/* a meeting fits on one screen: the panel scrolls only if the window is very small */
+.playing { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+.playing main { min-height: 0; }
+.playing .panel { flex: 0 1 auto; overflow-y: auto; padding-block: 14px; }
+.playing .talk { flex: 0 1 auto; overflow: hidden; margin-top: 0; padding-bottom: 12px; font-size: 16px; }
+.panel { padding-block: 18px 28px; }
+.bar { flex: none; } .stage { flex: none; }
+.sub { font-size: 22px; margin: 18px 0 10px; }
+.invites { gap: 12px; } .invite { padding: 10px 14px; gap: 2px; } .invite strong { font-size: 19px; } .invite span { font-size: 14px; line-height: 1.35; }
+summary { cursor: pointer; min-height: 44px; display: list-item; padding: 8px 0; font: 700 20px/1.4 var(--hand); }
+.mess { margin-top: 12px; } .own { margin-top: 0; padding-top: 0; border: 0; }
+.tabs { display: none; }
+.moves { gap: 24px; } .moves h2 + p { margin-bottom: 8px; }
+.stack { gap: 6px; }
+.person, .proof { min-height: 44px; padding: 4px 12px; }
+.person small, .proof small { font-size: 13px; line-height: 1.3; }
+.proof small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.speak textarea { min-height: 104px; }
+.choose { gap: 10px; margin: 10px 0 12px; } .choice { padding: 9px 14px; gap: 4px; } .choice strong { font-size: 18px; }
+.end { gap: 14px 40px; } .end .row { padding-top: 12px; } .stat { margin: 10px 0 4px; } .stat b { font-size: 36px; } .coach { margin-top: 12px; padding: 10px 14px; }
+.missed { margin-top: 8px; }
+
+@media (max-width: 899px) {
   .invites { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .moves { grid-template-columns: 1fr 1fr; }
-  .moves > :nth-child(3) { grid-column: 1 / -1; }
+  .moves { display: block; }
+  .moves > div:not(.tabs), .moves > form { display: none; }
+  .moves[data-tab=ask] > .ask, .moves[data-tab=show] > .show { display: block; }
+  .moves[data-tab=say] > .speak { display: grid; }
+  .moves h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .moves h2 + p { font-size: 14px; }
+  .speak .vote { display: none; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+  .tabs [aria-pressed] { flex: 1; min-height: 46px; border: 0; border-radius: 2px; background: var(--deep); color: #fff; font: 700 18px/1 var(--hand); }
+  .tabs [aria-pressed=true] { background: var(--paper); color: var(--ink); }
+  .tabs .vote { min-height: 46px; padding: 6px 14px; font-size: 18px; white-space: nowrap; }
+  .ask .stack, .show .stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
   .bar { padding: 0 14px; } .bar p { font-size: 13px; line-height: 1.25; }
-  .panel { padding: 18px 14px 40px; }
-  .talk { padding-inline: 14px; }
-  .hello, .own, .end, .moves, .choose, .invites { grid-template-columns: minmax(0, 1fr); }
-  .hello .go { width: 100%; }
+  .panel, .playing .panel { padding: 12px 14px; } .talk { padding-inline: 14px; }
+  .hello, .own, .end { grid-template-columns: minmax(0, 1fr); }
+  .hello .go { width: 100%; } .hello p { font-size: 16px; }
+  .invites { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -14px; padding: 4px 14px 10px; }
+  .invites li { flex: 0 0 74%; scroll-snap-align: center; }
   .write { flex-direction: column; }
-  .call { position: sticky; bottom: 0; margin: 0 -14px; padding: 12px 14px; background: var(--ink); border-top: 2px solid var(--soft); }
-  .call p { display: none; } .call .go { flex: 1; }
+  .wait h2 { font-size: 23px; }
+  .person { border-left-width: 8px; padding-inline: 9px; } .person b, .proof b { font-size: 15px; line-height: 1.25; display: block; }
+  .choose { grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 6px 0 8px; } .choice { padding: 6px 12px; gap: 0; } .choice strong { font-size: 16px; } .read { font-size: 13px; gap: 0 9px; }
+  .playing .title { font-size: 21px !important; } .playing .title + .note { display: none; }
+  .bars { grid-template-columns: 1fr 1fr; gap: 8px 16px; } .bars i { height: 8px; } .end .lead { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
