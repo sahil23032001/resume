@@ -467,3 +467,51 @@ body {
   .wf-canvas { grid-template-columns: 1fr; gap: 0.6rem; }
   .wf-wire { display: none; }
 }
+
+/* Playable PM Sprint Mini-Game */
+.game-card { display: block; }
+.game-progress { display: flex; gap: 0.4rem; align-items: center; }
+.g-dot { width: 24px; height: 6px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); transition: background 0.2s ease; }
+.g-dot.current { border-color: var(--accent); }
+.g-dot.win { background: #22c55e; border-color: #22c55e; }
+.g-dot.miss { background: #f59e0b; border-color: #f59e0b; }
+
+.game-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+.game-choices[hidden], .game-result[hidden] { display: none; }
+
+.game-choice {
+  text-align: left;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  color: var(--ink);
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+.game-choice:hover { transform: translateY(-2px); border-color: var(--accent); background: var(--accent-soft); }
+.game-choice strong { font-size: 0.94rem; }
+.game-choice span { font-size: 0.8rem; color: var(--ink-2); }
+
+.game-result {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  background: var(--surface-2);
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  padding: 1.15rem;
+}
+.game-verdict h4 { font-family: 'Newsreader', serif; font-size: 1.45rem; font-weight: 500; margin: 0.15rem 0; }
+.game-verdict p { font-size: 0.86rem; color: var(--ink-2); }
+.game-end-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+
+@media (max-width: 768px) {
+  .game-choices { grid-template-columns: 1fr; }
+}
