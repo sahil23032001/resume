@@ -3,149 +3,164 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PM Simulator — Sahil Jain</title>
-  <meta name="description" content="Play PM Simulator: Survive the Quarter — handle stakeholder conflicts, balance Growth, Trust, Velocity & ARR." />
+  <title>Product War Room — Sahil Jain</title>
+  <meta name="description" content="Product War Room: A branching PM decision game. Balance Growth, Trust, Velocity & ARR across a chaotic quarter." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=22" />
+  <link rel="stylesheet" href="styles.css?v=24" />
 </head>
-<body class="game-page">
+<body class="war-room-body">
   <div class="ambient-mesh" aria-hidden="true"></div>
 
   <header class="masthead container">
     <a href="index.html" class="brand">
-      <span>← Back to Portfolio</span>
-      <span class="brand-tag">PM SIMULATOR</span>
+      <span>← Portfolio</span>
+      <span class="brand-tag">WAR ROOM // GAME</span>
     </a>
     <div class="masthead-right">
-      <button type="button" class="cmd-pill" id="sound-toggle" aria-pressed="true">♪ Sound</button>
-      <button type="button" class="cmd-pill" id="theme-toggle">☀ Theme</button>
+      <button type="button" class="cmd-pill" id="wr-groq-btn" title="Optional Groq AI Storyteller">⚡ AI Mode</button>
+      <button type="button" class="cmd-pill" id="wr-sound-btn" aria-pressed="true">♪ Sound</button>
+      <button type="button" class="cmd-pill" id="theme-toggle">☀</button>
     </div>
   </header>
 
-  <main class="container game-shell">
-    <article class="spotlight-card game-card" id="pm-game">
-      <div class="workflow-top">
-        <div>
-          <div class="card-head">
-            <span class="tag-pill live"><span class="live-dot"></span>Full-Fledged PM Simulator · 4-Week Quarter</span>
-            <span class="mono-label" id="sim-hud">WEEK 1 / 4 · STAKEHOLDER CONFLICT</span>
+  <main class="container wr-shell">
+    <!-- Optional Groq Bar -->
+    <div class="chat-groq-bar wr-groq-bar" id="wr-groq-bar" hidden>
+      <input id="wr-groq-key" type="password" placeholder="Optional: Paste Groq key (gsk_...) for live AI outcomes" autocomplete="off" />
+      <button type="button" id="wr-groq-save">Enable</button>
+    </div>
+
+    <!-- Screen 1: Title / Start Screen -->
+    <section class="wr-screen wr-intro" id="wr-intro">
+      <div class="wr-intro-badge">INTERACTIVE PM SIMULATION</div>
+      <h1 class="wr-title">Product <em>War Room</em></h1>
+      <p class="wr-sub">
+        You're the PM. Four weeks to ship, survive stakeholder politics, and keep
+        <strong>Growth</strong>, <strong>Trust</strong>, <strong>Velocity</strong>, and <strong>ARR</strong> alive.
+        Your decisions branch the story.
+      </p>
+
+      <div class="wr-cast" aria-hidden="true">
+        <div class="wr-cast-item"><div class="wr-mini-char" data-char="MG"></div><span>Maya · Growth</span></div>
+        <div class="wr-cast-item"><div class="wr-mini-char" data-char="AK"></div><span>Arjun · Eng</span></div>
+        <div class="wr-cast-item"><div class="wr-mini-char" data-char="RD"></div><span>Riya · Design</span></div>
+        <div class="wr-cast-item"><div class="wr-mini-char" data-char="MC"></div><span>Meera · Risk</span></div>
+      </div>
+
+      <button type="button" class="btn btn-primary wr-start-btn" id="wr-start-btn">Enter War Room →</button>
+      <p class="wr-hint">Tip: Hover any decision card to sense which metrics are at risk · Keys 1 / 2 / 3</p>
+    </section>
+
+    <!-- Screen 2: Active War Room -->
+    <section class="wr-screen wr-board" id="wr-board" hidden>
+      <!-- Top HUD -->
+      <div class="wr-hud">
+        <div class="wr-hud-left">
+          <span class="mono-label" id="wr-week-label">WEEK 1 OF 4</span>
+          <strong class="wr-arr-ticker" id="wr-val-ticker">Valuation: $1.2M</strong>
+        </div>
+        <button type="button" class="cmd-pill" id="wr-restart-btn">↻ Restart</button>
+      </div>
+
+      <!-- 4 Reigns-Style Meters with Hover Preview Dots -->
+      <div class="wr-meters">
+        <div class="wr-meter" data-m="growth">
+          <div class="wr-m-top"><span>📈 Growth</span><strong id="wr-v-growth">55</strong></div>
+          <div class="wr-m-track"><div id="wr-b-growth" style="width:55%"></div></div>
+          <span class="wr-preview-dot" id="wr-p-growth"></span>
+        </div>
+        <div class="wr-meter" data-m="trust">
+          <div class="wr-m-top"><span>🛡️ Trust</span><strong id="wr-v-trust">55</strong></div>
+          <div class="wr-m-track"><div id="wr-b-trust" style="width:55%"></div></div>
+          <span class="wr-preview-dot" id="wr-p-trust"></span>
+        </div>
+        <div class="wr-meter" data-m="vel">
+          <div class="wr-m-top"><span>⚡ Velocity</span><strong id="wr-v-vel">55</strong></div>
+          <div class="wr-m-track"><div id="wr-b-vel" style="width:55%"></div></div>
+          <span class="wr-preview-dot" id="wr-p-vel"></span>
+        </div>
+        <div class="wr-meter" data-m="arr">
+          <div class="wr-m-top"><span>💰 ARR</span><strong id="wr-v-arr">55</strong></div>
+          <div class="wr-m-track"><div id="wr-b-arr" style="width:55%"></div></div>
+          <span class="wr-preview-dot" id="wr-p-arr"></span>
+        </div>
+      </div>
+
+      <!-- Main Character Confrontation Card -->
+      <div class="wr-stage" id="wr-stage">
+        <div class="wr-card" id="wr-card">
+          <div class="wr-char-stage">
+            <div class="wr-char-portrait" id="wr-char-1"></div>
+            <div class="wr-vs">VS</div>
+            <div class="wr-char-portrait" id="wr-char-2"></div>
           </div>
-          <h1 class="game-hero-title">Survive the Quarter</h1>
-          <p class="bento-desc">
-            Navigate real stakeholder standoffs across <strong>Growth</strong>, <strong>Trust</strong>, <strong>Velocity</strong>, and <strong>ARR</strong>. If any meter hits 0%, you're out.
-          </p>
-        </div>
-        <div class="workflow-controls">
-          <button type="button" class="chat-groq-btn" id="sim-groq-toggle" title="Enable Groq LLM dynamic scoring & custom PM answers">⚡ Groq Story</button>
-          <button type="button" class="btn btn-secondary wf-run-btn" id="sim-reset-btn">↻ Restart Quarter</button>
-        </div>
-      </div>
 
-      <div class="chat-groq-bar sim-groq-bar" id="sim-groq-bar" hidden>
-        <input id="sim-groq-key" type="password" placeholder="Paste Groq key (gsk_...) for live LLM scoring & custom answers" autocomplete="off" />
-        <button type="button" id="sim-groq-save">Enable</button>
-      </div>
+          <span class="mono-label" id="wr-scene-tag">LAUNCH EVE</span>
+          <h2 class="wr-scene-title" id="wr-scene-title">The Hallucinating Card Bot</h2>
 
-      <!-- 4 Live Product Meters -->
-      <div class="sim-meters" aria-label="Product health meters">
-        <div class="sim-meter">
-          <div class="sim-meter-head"><span>📈 Growth</span><strong id="m-growth-val">55%</strong></div>
-          <div class="sim-bar"><div id="m-growth-bar" style="width: 55%"></div></div>
-        </div>
-        <div class="sim-meter">
-          <div class="sim-meter-head"><span>🛡️ Trust</span><strong id="m-trust-val">55%</strong></div>
-          <div class="sim-bar"><div id="m-trust-bar" style="width: 55%"></div></div>
-        </div>
-        <div class="sim-meter">
-          <div class="sim-meter-head"><span>⚡ Velocity</span><strong id="m-vel-val">55%</strong></div>
-          <div class="sim-bar"><div id="m-vel-bar" style="width: 55%"></div></div>
-        </div>
-        <div class="sim-meter">
-          <div class="sim-meter-head"><span>💰 ARR</span><strong id="m-arr-val">55%</strong></div>
-          <div class="sim-bar"><div id="m-arr-bar" style="width: 55%"></div></div>
-        </div>
-      </div>
-
-      <!-- People Conflict & Decision Board -->
-      <div class="sim-stage doodle-board" id="sim-stage">
-        <svg class="doodle-scribble top-right" viewBox="0 0 90 48" aria-hidden="true">
-          <path d="M8 38 C 24 10, 48 10, 62 28 C 68 35, 76 18, 84 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 4"/>
-          <path d="M76 10 L85 11 L82 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <div class="sim-event">
-          <span class="mono-label" id="sim-sender">WEEK 1 · STAKEHOLDER CONFLICT</span>
-          <h4 id="sim-title">AI Card Bot Hallucinating Lounge Rules</h4>
-          <div class="conflict-thread" id="sim-conflict">
-            <div class="conflict-msg left">
-              <div class="doodle-char" id="sim-p1-char" aria-hidden="true"></div>
-              <div>
-                <strong id="sim-p1-name">Maya · VP Growth</strong>
-                <p id="sim-p1-quote">"Product Hunt launch is tomorrow! Ship now with a beta tag — we need top-of-funnel momentum."</p>
-              </div>
+          <div class="wr-dialogue">
+            <div class="wr-bubble">
+              <strong id="wr-n1">Maya · VP Growth</strong>
+              <p id="wr-q1"></p>
             </div>
-            <div class="vs-doodle" aria-hidden="true">VS</div>
-            <div class="conflict-msg right">
-              <div class="doodle-char" id="sim-p2-char" aria-hidden="true"></div>
-              <div>
-                <strong id="sim-p2-name">Arjun · Eng Lead</strong>
-                <p id="sim-p2-quote">"12% of LLM replies invent lounge access. Give me 3 days for a deterministic rules gate."</p>
-              </div>
+            <div class="wr-bubble alt">
+              <strong id="wr-n2">Arjun · Eng Lead</strong>
+              <p id="wr-q2"></p>
             </div>
           </div>
         </div>
 
-        <div class="sim-delta-strip" id="sim-delta-strip" hidden></div>
-
-        <div class="sim-choices" id="sim-choices">
-          <button type="button" class="sim-choice" data-sim-pick="0">
-            <span class="wf-badge">🧭 PRODUCT HAT</span>
-            <strong id="sim-c0-title">Ship with Beta Disclaimer</strong>
-            <small id="sim-c0-hint">Fast launch · Risk user trust</small>
+        <!-- 3 Tactile Decision Cards -->
+        <div class="wr-choices" id="wr-choices">
+          <button type="button" class="wr-choice" data-pick="0">
+            <span class="wr-key">1</span>
+            <span class="wf-badge">🧭 PRODUCT</span>
+            <strong id="wr-c0-t"></strong>
+            <small id="wr-c0-s"></small>
           </button>
-          <button type="button" class="sim-choice" data-sim-pick="1">
-            <span class="wf-badge">⚙️ SYSTEMS HAT</span>
-            <strong id="sim-c1-title">Gate with Deterministic Rules</strong>
-            <small id="sim-c1-hint">Delay 3 days · Zero hallucinations</small>
+          <button type="button" class="wr-choice" data-pick="1">
+            <span class="wr-key">2</span>
+            <span class="wf-badge">⚙️ SYSTEMS</span>
+            <strong id="wr-c1-t"></strong>
+            <small id="wr-c1-s"></small>
           </button>
-          <button type="button" class="sim-choice" data-sim-pick="2">
-            <span class="wf-badge">🎨 DESIGN HAT</span>
-            <strong id="sim-c2-title">Show Source Citations + Fallback</strong>
-            <small id="sim-c2-hint">Transparent UI · Moderate effort</small>
+          <button type="button" class="wr-choice" data-pick="2">
+            <span class="wr-key">3</span>
+            <span class="wf-badge">🎨 DESIGN</span>
+            <strong id="wr-c2-t"></strong>
+            <small id="wr-c2-s"></small>
           </button>
         </div>
 
-        <form class="sim-custom-form" id="sim-custom-form">
-          <input id="sim-custom-input" type="text" placeholder="Or type your own custom PM call (Groq scores it live)..." autocomplete="off" />
-          <button type="submit">Make Call →</button>
-        </form>
-      </div>
-
-      <!-- Quarter Verdict -->
-      <div class="sim-verdict" id="sim-verdict" hidden>
-        <div>
-          <span class="mono-label" id="sim-rank">QUARTER COMPLETE</span>
-          <h4 id="sim-verdict-title">Principal PM — Balanced &amp; Shipped</h4>
-          <p id="sim-verdict-sub">All 4 product pillars healthy at quarter end.</p>
-        </div>
-        <div class="workflow-controls">
-          <button type="button" class="btn btn-primary wf-run-btn" id="sim-share-btn">Copy Quarter Report</button>
-          <button type="button" class="btn btn-secondary wf-run-btn" id="sim-again-btn">New Quarter ↻</button>
+        <!-- Outcome Beat Overlay (shows consequence before next week) -->
+        <div class="wr-outcome" id="wr-outcome" hidden>
+          <div class="wr-outcome-deltas" id="wr-outcome-deltas"></div>
+          <p class="wr-outcome-text" id="wr-outcome-text"></p>
+          <button type="button" class="btn btn-primary" id="wr-next-btn">Continue to Next Week →</button>
         </div>
       </div>
+    </section>
 
-      <div class="wf-log" id="sim-log" aria-live="polite">
-        Week 1 — Resolve the stakeholder conflict below.
+    <!-- Screen 3: Ending / Verdict -->
+    <section class="wr-screen wr-end" id="wr-end" hidden>
+      <span class="wr-intro-badge" id="wr-end-badge">ENDING UNLOCKED</span>
+      <h2 class="wr-title" id="wr-end-title">The Principal PM</h2>
+      <p class="wr-sub" id="wr-end-sub"></p>
+      <div class="wr-end-stats" id="wr-end-stats"></div>
+      <div class="wr-end-actions">
+        <button type="button" class="btn btn-primary" id="wr-share-btn">Copy Shareable Ending</button>
+        <button type="button" class="btn btn-secondary" id="wr-replay-btn">Play New Run ↻</button>
+        <a href="index.html" class="btn btn-ghost">Back to Portfolio</a>
       </div>
-    </article>
+    </section>
   </main>
 
   <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
-  <span id="year" hidden>2026</span>
-  <script src="script.js?v=23"></script>
+  <script src="game.js?v=24"></script>
 </body>
 </html>
