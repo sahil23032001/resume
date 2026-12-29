@@ -1181,3 +1181,33 @@ body {
   .seats-row { grid-template-columns: repeat(2, 1fr); margin-bottom: 0.5rem; padding-inline: 0; }
   .table-dialogue { grid-template-columns: 1fr; }
 }
+
+/* Juicy Boardroom Animations */
+.t-bubble { animation: bubblePop 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.t-bubble.alt { animation-delay: 0.14s; }
+
+@keyframes bubblePop {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.seat.is-reacting .seat-avatar {
+  animation: seatJump 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes seatJump {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-12px) scale(1.1); }
+  70% { transform: translateY(2px) scale(0.97); }
+}
+
+.seat-mood {
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.wr-arr-ticker.is-bumping {
+  color: var(--accent);
+  transform: scale(1.06);
+  display: inline-block;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
