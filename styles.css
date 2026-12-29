@@ -842,3 +842,14 @@ body {
   .vs-doodle { justify-self: center; }
   #pm-game.is-fullscreen { inset: 0.5rem; max-height: calc(100vh - 1rem); }
 }
+
+/* Standalone Full-Fledged Game Page */
+.game-page { padding-bottom: 2.5rem; }
+.game-shell { padding-top: 1rem; }
+.game-hero-title {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: clamp(2rem, 4vw, 2.85rem);
+  font-weight: 400;
+  line-height: 1.1;
+  margin: 0.25rem 0 0.5rem;
+}
