@@ -311,6 +311,11 @@
   function startRun() {
     idx = 0;
     state = { growth: 55, trust: 55, vel: 55, arr: 55 };
+    const defaultMoods = { MG: '😤 Ready', AK: '🙄 Skeptical', RD: '🎨 Focused', MC: '⚖️ Watching' };
+    Object.entries(defaultMoods).forEach(([k, txt]) => {
+      const el = document.getElementById(`mood-${k}`);
+      if (el) el.textContent = txt;
+    });
     introEl.hidden = true; endEl.hidden = true; boardEl.hidden = false;
     tick(660);
     renderMeeting();
